@@ -10,6 +10,18 @@ export interface ModuleInfo {
   description: string
 }
 
+/** Karşılaştırma (split view) desteği olan modüllerin ek bilgisi. */
+export interface CompareSupport<TSnapshot, TCommand> {
+  /** true: komut yalnızca kendi tarafına gider (ör. algoritma seçimi). false: iki tarafa birden. */
+  isPerSide(command: TCommand): boolean
+  /** B tarafını A'dan farklı bir algoritmayla başlatır ki kıyas anlamlı olsun. */
+  setupSideB(sim: Simulation<TSnapshot, TCommand>): void
+  /** Taraf rozetinde gösterilen kısa ad (ör. algoritma adı). */
+  describe(snapshot: TSnapshot): string
+  /** Bir tarafın kendine özgü ayarı (yalnızca algoritma/strateji seçici). */
+  renderSideSettings(sim: Simulation<TSnapshot, TCommand>): ReactNode
+}
+
 /** Hazır bir modül: simülasyon (core) + sahne çizicisi (renderer) + ayar paneli (ui). */
 export interface ModuleView<TSnapshot, TCommand> extends ModuleInfo {
   createSimulation(): Simulation<TSnapshot, TCommand>
@@ -21,6 +33,7 @@ export interface ModuleView<TSnapshot, TCommand> extends ModuleInfo {
   /** Hazır senaryolar (butonlar için özet). Uygulamak için `applyScenario`. */
   scenarios?: readonly ScenarioInfo[]
   /** `reset`: runner'ın simülasyon + sanal saati sıfırlayan fonksiyonu. */
+  compare?: CompareSupport<TSnapshot, TCommand>
   applyScenario?(id: string, sim: Simulation<TSnapshot, TCommand>, reset: () => void): void
 }
 

@@ -21,6 +21,7 @@ const LATENCY_SAMPLES = 200
 /** Bu kadar süre reddedilen istek gelmezse "reddetme durdu" denir. */
 const DROP_EPISODE_QUIET = 1
 const NO_SERVER = '*'
+const SERVICE_SEED_OFFSET = 1000
 
 interface PacketState {
   id: number
@@ -46,7 +47,10 @@ export class LoadBalancerSim implements Simulation<LoadBalancerSnapshot, LoadBal
   private strategy: Strategy
 
   // Çalışma durumu: reset() bunları sıfırlar.
+  /** Varışlar ve istemci kimlikleri. Sunucu davranışından bağımsızdır: strateji değişse de trafik aynı kalır. */
   private rng = new Rng(0)
+  /** Sunucu hizmet süreleri (ayrı akış, bkz. yukarıdaki not). */
+  private serviceRng = new Rng(0)
   private time = 0
   private nextArrivalAt = Infinity
   private nextPacketId = 1
@@ -90,6 +94,7 @@ export class LoadBalancerSim implements Simulation<LoadBalancerSnapshot, LoadBal
   /** Paketleri, kuyrukları ve istatistikleri sıfırlar. RPS, strateji, ağırlık ve sağlık ayarları korunur. */
   reset(): void {
     this.rng = new Rng(this.config.seed)
+    this.serviceRng = new Rng(this.config.seed + SERVICE_SEED_OFFSET)
     this.time = 0
     this.nextPacketId = 1
     this.packets = []
@@ -272,7 +277,7 @@ export class LoadBalancerSim implements Simulation<LoadBalancerSnapshot, LoadBal
 
   private tickServers(dt: number): void {
     for (const server of this.servers) {
-      for (const job of server.tick(dt, this.rng)) {
+      for (const job of server.tick(dt, this.serviceRng)) {
         this.completed++
         this.completions.record(this.time)
         this.recentCompletions.record(this.time)

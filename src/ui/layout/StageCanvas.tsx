@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import type { Simulation } from '@/core/engine/Simulation'
 import type { ModuleRuntime } from '@/modules/useModuleRuntime'
 import { BUTTON_ZOOM_FACTOR, SceneRenderer } from '@/renderer/SceneRenderer'
 import { SceneToolbar } from './SceneToolbar'
@@ -6,19 +7,23 @@ import { SceneToolbar } from './SceneToolbar'
 /** `?perf` ile açılınca köşede FPS ve çizim süresi görünür (tarayıcıda performansı ölçmek için). */
 const SHOW_STATS = typeof location !== 'undefined' && new URLSearchParams(location.search).has('perf')
 
-/** Sahne tuvali: runner her kare ürettiğinde simülasyonun görüntüsünü çizer. Köşede araç çubuğu vardır. */
-export function StageCanvas({ runtime }: { runtime: ModuleRuntime | null }) {
+/**
+ * Sahne tuvali: runner her kare ürettiğinde simülasyonun görüntüsünü çizer. Köşede araç çubuğu vardır.
+ * `sim` verilmezse runtime.sim çizilir; karşılaştırma modunda B tarafı için runtime.simB verilir.
+ */
+export function StageCanvas({ runtime, sim: simProp }: { runtime: ModuleRuntime | null; sim?: Simulation<unknown, never> }) {
+  const sim = simProp ?? runtime?.sim
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const rendererRef = useRef<SceneRenderer | null>(null)
   const [gridVisible, setGridVisible] = useState(true)
 
   useEffect(() => {
     const canvas = canvasRef.current
-    if (!canvas || !runtime) return
+    if (!canvas || !runtime || !sim) return
 
     const renderer = new SceneRenderer(canvas, runtime.drawer, { showStats: SHOW_STATS })
     rendererRef.current = renderer
-    const render = () => renderer.render(runtime.sim.getSnapshot())
+    const render = () => renderer.render(sim.getSnapshot())
     render()
     const unsubscribe = runtime.runner.onFrame(render)
     return () => {
@@ -26,7 +31,7 @@ export function StageCanvas({ runtime }: { runtime: ModuleRuntime | null }) {
       renderer.dispose()
       rendererRef.current = null
     }
-  }, [runtime])
+  }, [runtime, sim])
 
   // Renderer yeniden kurulunca (modül değişince) seçili ızgara durumu ona da uygulanır.
   useEffect(() => {

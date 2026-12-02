@@ -8,7 +8,7 @@ import type { ModuleRuntime } from './useModuleRuntime'
 
 function runtimeFor(view: AnyModuleView): ModuleRuntime {
   const sim = view.createSimulation()
-  return { view, sim, runner: new SimulationRunner(sim), drawer: view.drawer }
+  return { view, sim, simB: null, runner: new SimulationRunner(sim), drawer: view.drawer }
 }
 
 describe('handleShortcut', () => {
