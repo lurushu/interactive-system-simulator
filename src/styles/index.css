@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+/* class tabanlı karanlık tema: <html class="dark"> */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Canvas çizicilerinin de okuyabilmesi için tema renkleri CSS değişkeni olarak tutulur. */
+:root {
+  --bg: #020617;        /* slate-950 */
+  --surface: #0f172a;   /* slate-900 */
+  --border: #1e293b;    /* slate-800 */
+  --text: #e2e8f0;      /* slate-200 */
+  --muted: #94a3b8;     /* slate-400 */
+  --accent: #38bdf8;    /* sky-400 */
+  --ok: #34d399;        /* emerald-400 */
+  --drop: #fb7185;      /* rose-400 */
+  --queued: #fbbf24;    /* amber-400 */
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
