@@ -3,7 +3,8 @@ import type {
   PacketSnapshot,
   ServerSnapshot,
 } from '@/core/modules/load-balancer/types'
-import type { SceneDrawer, SceneTheme, SceneView } from '../SceneRenderer'
+import type { Rect } from '../Camera'
+import type { SceneDrawer, SceneTheme } from '../SceneRenderer'
 import { drawLabel, drawLink, lerp, type Point } from './shared'
 
 const CLIENT_RADIUS = 20
@@ -11,6 +12,14 @@ const LB_HALF = 28
 const PACKET_RADIUS = 4
 const SLOT_SIZE = 10
 const SLOT_GAP = 3
+
+// Yerleşim canvas boyutundan bağımsız, sabit bir dünya koordinat sistemindedir;
+// kamera onu sahneye sığdırır.
+const WORLD_WIDTH = 960
+const SERVER_SLOT_HEIGHT = 100
+const MIN_WORLD_HEIGHT = 320
+const BOX_W = 170
+const BOX_H = 84
 
 interface Layout {
   client: Point
@@ -21,19 +30,21 @@ interface Layout {
   servers: Map<string, Point>
 }
 
-function computeLayout(view: SceneView, servers: readonly ServerSnapshot[]): Layout {
-  const { width, height } = view
-  const boxW = Math.min(170, width * 0.24)
+function worldHeight(serverCount: number): number {
+  return Math.max(MIN_WORLD_HEIGHT, serverCount * SERVER_SLOT_HEIGHT)
+}
+
+function computeLayout(servers: readonly ServerSnapshot[]): Layout {
+  const height = worldHeight(servers.length)
   const slotH = height / Math.max(servers.length, 1)
-  const boxH = Math.min(84, slotH * 0.8)
-  const serverX = width - boxW / 2 - width * 0.04
+  const serverX = WORLD_WIDTH - BOX_W / 2 - 40
   const positions = new Map<string, Point>()
   servers.forEach((s, i) => positions.set(s.id, { x: serverX, y: slotH * (i + 0.5) }))
   return {
-    client: { x: width * 0.1, y: height / 2 },
-    lb: { x: width * 0.42, y: height / 2 },
-    boxW,
-    boxH,
+    client: { x: 100, y: height / 2 },
+    lb: { x: 420, y: height / 2 },
+    boxW: BOX_W,
+    boxH: BOX_H,
     servers: positions,
   }
 }
@@ -122,7 +133,7 @@ function drawPacket(ctx: CanvasRenderingContext2D, p: PacketSnapshot, layout: La
 export const loadBalancerDrawer: SceneDrawer<LoadBalancerSnapshot> = {
   draw(ctx, snapshot, view) {
     const { theme } = view
-    const layout = computeLayout(view, snapshot.servers)
+    const layout = computeLayout(snapshot.servers)
     const { client, lb } = layout
 
     // Bağlantılar
@@ -157,6 +168,10 @@ export const loadBalancerDrawer: SceneDrawer<LoadBalancerSnapshot> = {
 
     // Paketler en üstte
     for (const p of snapshot.packets) drawPacket(ctx, p, layout, theme)
+  },
+
+  getBounds(snapshot): Rect {
+    return { x: 0, y: 0, width: WORLD_WIDTH, height: worldHeight(snapshot.servers.length) }
   },
 
   drawOverlay(ctx, _snapshot, view) {

@@ -1,4 +1,5 @@
 import type { BTreeSnapshot, NodeSnapshot, StepKind } from '@/core/modules/btree/types'
+import type { Rect } from '../Camera'
 import type { SceneDrawer, SceneTheme } from '../SceneRenderer'
 import { drawLabel, drawLink } from './shared'
 
@@ -6,9 +7,10 @@ const CELL_W = 36
 const NODE_H = 32
 const GAP_X = 16
 const GAP_Y = 60
-const MARGIN_TOP = 78
-const MARGIN_BOTTOM = 36
-const MARGIN_SIDE = 24
+/** Üst/alt kenar etiketleri ("taştı", "eksik") düğümün üstüne taştığı için sınıra eklenen pay. */
+const LABEL_HEADROOM = 16
+/** Ekrana sabit yazıların sol boşluğu. */
+const OVERLAY_X = 24
 
 const OPERATION_LABEL = { insert: 'Ekle', delete: 'Sil', search: 'Ara' } as const
 
@@ -48,6 +50,14 @@ function place(node: LayoutNode, left: number): void {
 
 function levelCount(node: LayoutNode): number {
   return 1 + Math.max(0, ...node.children.map(levelCount))
+}
+
+/** Ağacı dünya koordinatında (sol üst = 0,0) yerleştirir; kamera onu sahneye sığdırır. */
+function layoutTree(tree: NodeSnapshot): { root: LayoutNode; width: number; height: number } {
+  const root = build(tree, 0)
+  place(root, 0)
+  const levels = levelCount(root)
+  return { root, width: root.subtreeWidth, height: levels * NODE_H + (levels - 1) * GAP_Y }
 }
 
 function highlightColor(kind: StepKind | 'idle', theme: SceneTheme): string {
@@ -134,48 +144,39 @@ function drawNode(d: DrawContext, node: LayoutNode): void {
 
 export const btreeDrawer: SceneDrawer<BTreeSnapshot> = {
   draw(ctx, snapshot, view) {
-    const { theme, width, height } = view
     if (!snapshot.tree) return
-
-    const root = build(snapshot.tree, 0)
-    place(root, 0)
-    const levels = levelCount(root)
-    const totalW = root.subtreeWidth
-    const totalH = levels * NODE_H + (levels - 1) * GAP_Y
-    const availW = width - MARGIN_SIDE * 2
-    const availH = height - MARGIN_TOP - MARGIN_BOTTOM
-    // Büyük ağaçlar sığsın diye küçültülür; hiçbir zaman büyütülmez.
-    const scale = Math.max(Math.min(1, availW / totalW, availH / totalH), 0.05)
-
-    ctx.save()
-    ctx.translate(MARGIN_SIDE + (availW - totalW * scale) / 2, MARGIN_TOP)
-    ctx.scale(scale, scale)
+    const { root } = layoutTree(snapshot.tree)
     const d: DrawContext = {
       ctx,
-      theme,
+      theme: view.theme,
       snapshot,
-      tone: highlightColor(snapshot.kind, theme),
+      tone: highlightColor(snapshot.kind, view.theme),
       highlightNodes: new Set(snapshot.highlight.nodeIds),
       highlightKeys: new Set(snapshot.highlight.keys),
     }
     drawEdges(d, root)
     drawNode(d, root)
-    ctx.restore()
+  },
+
+  getBounds(snapshot): Rect | null {
+    if (!snapshot.tree) return null
+    const { width, height } = layoutTree(snapshot.tree)
+    return { x: 0, y: -LABEL_HEADROOM, width, height: height + LABEL_HEADROOM }
   },
 
   /** Ekrana sabit bilgi: bu adımda ne oluyor, adım sayacı, gösterge. */
   drawOverlay(ctx, snapshot, view) {
     const { theme, width, height } = view
-    drawLabel(ctx, snapshot.message, MARGIN_SIDE, 26, theme.text, 'left', 15)
+    drawLabel(ctx, snapshot.message, OVERLAY_X, 26, theme.text, 'left', 15)
     const detail = snapshot.operation
       ? `${OPERATION_LABEL[snapshot.operation.type]} ${snapshot.operation.key} · Adım ${snapshot.frameIndex + 1} / ${snapshot.frameCount}`
       : `Derece ${snapshot.order}: düğüm başına en fazla ${snapshot.maxKeys}, en az ${snapshot.minKeys} anahtar (kök hariç)`
-    drawLabel(ctx, detail, MARGIN_SIDE, 50, theme.muted, 'left', 12)
+    drawLabel(ctx, detail, OVERLAY_X, 50, theme.muted, 'left', 12)
 
     drawLabel(
       ctx,
       'Çerçeveli düğümler bu adımda işlenir · Kırmızı: taşma · Turuncu: eksik anahtar',
-      MARGIN_SIDE,
+      OVERLAY_X,
       height - 14,
       theme.muted,
       'left',

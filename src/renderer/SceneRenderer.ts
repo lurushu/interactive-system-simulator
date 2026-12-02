@@ -1,5 +1,6 @@
-import { Camera } from './Camera'
+import { Camera, type Insets, type Rect } from './Camera'
 import { FrameStats } from './FrameStats'
+import { gridLayout } from './grid'
 
 /** Canvas çizicilerinin kullandığı renkler. Değerler styles/index.css'teki CSS değişkenlerinden okunur. */
 export interface SceneTheme {
@@ -24,11 +25,15 @@ export interface SceneView {
 /**
  * Bir modülün sahnesini çizen, durumsuz çizici. Method sözdizimi bilerek seçildi (bkz. AnyModuleView).
  *
- * `draw` dünya koordinatlarında çizer: kullanıcı kaydırıp yakınlaştırınca bu katman hareket eder.
- * `drawOverlay` ekran koordinatlarında çizer (başlık, açıklama, gösterge): kamera etkilemez.
+ * `draw` DÜNYA koordinatlarında çizer ve canvas boyutundan bağımsız, sabit bir yerleşim kullanır:
+ * kamera onu ekrana yerleştirir. `getBounds` bu yerleşimin kapladığı dikdörtgeni bildirir; renderer
+ * diyagramı bu dikdörtgene göre sahneye sığdırır.
+ * `drawOverlay` EKRAN koordinatlarında çizer (başlık, açıklama, gösterge): kamera etkilemez.
  */
 export interface SceneDrawer<TSnapshot> {
   draw(ctx: CanvasRenderingContext2D, snapshot: TSnapshot, view: SceneView): void
+  /** Diyagramın dünya koordinatındaki sınırları. Boş sahne için null. Yoksa tüm sahne varsayılır. */
+  getBounds?(snapshot: TSnapshot, view: SceneView): Rect | null
   drawOverlay?(ctx: CanvasRenderingContext2D, snapshot: TSnapshot, view: SceneView): void
 }
 
@@ -39,6 +44,12 @@ export interface SceneRendererOptions {
 
 /** Tekerlek bir adımda yaklaşık %10-15 yakınlaştırır. */
 const WHEEL_ZOOM_SPEED = 0.0015
+/** Araç çubuğundaki +/- düğmelerinin çarpanı. */
+export const BUTTON_ZOOM_FACTOR = 1.25
+/** Sığdırırken ayrılan boşluklar: üstte başlık/açıklama, altta gösterge ve araç çubuğu. */
+const FIT_INSETS: Insets = { top: 72, right: 32, bottom: 56, left: 32 }
+/** Araç çubuğunun kapladığı genişlik: kamera ipucu bunun soluna yazılır. */
+const TOOLBAR_RESERVED_WIDTH = 190
 
 function readTheme(): SceneTheme {
   const styles = getComputedStyle(document.documentElement)
@@ -57,8 +68,13 @@ function readTheme(): SceneTheme {
 }
 
 /**
- * Canvas'ın boyutunu, DPI ölçeklemesini, kamerayı (sürükle = kaydır, tekerlek = yakınlaştır,
- * çift tıkla = sıfırla) ve çizici çağrısını yönetir. React'ten bağımsızdır.
+ * Canvas'ın boyutunu, DPI ölçeklemesini, kamerayı ve çizici çağrısını yönetir. React'ten bağımsızdır.
+ *
+ * Kamera iki modda çalışır:
+ *  - Otomatik sığdırma (varsayılan): her karede diyagram sahneye ortalanıp sığdırılır; pencere
+ *    boyutu veya diyagram büyüklüğü (ör. B-Tree büyüyünce) değişse de takip eder.
+ *  - Elle: kullanıcı sürükleyince/tekerlekle yakınlaştırınca otomatik sığdırma kapanır;
+ *    `fit()` veya çift tıklama onu geri açar.
  */
 export class SceneRenderer {
   readonly camera = new Camera()
@@ -71,6 +87,8 @@ export class SceneRenderer {
   private readonly showStats: boolean
   private lastSnapshot: unknown = null
   private dragging: { id: number; x: number; y: number } | null = null
+  private autoFit = true
+  private gridVisible = true
 
   constructor(canvas: HTMLCanvasElement, drawer: SceneDrawer<unknown>, options: SceneRendererOptions = {}) {
     const ctx = canvas.getContext('2d')
@@ -92,7 +110,7 @@ export class SceneRenderer {
     canvas.addEventListener('pointermove', this.onPointerMove)
     canvas.addEventListener('pointerup', this.onPointerEnd)
     canvas.addEventListener('pointercancel', this.onPointerEnd)
-    canvas.addEventListener('dblclick', this.onDoubleClick)
+    canvas.addEventListener('dblclick', this.fit)
     canvas.style.cursor = 'grab'
   }
 
@@ -104,6 +122,25 @@ export class SceneRenderer {
     this.stats.record(start, performance.now() - start)
   }
 
+  /** Diyagramı sahneye sığdırır ve otomatik sığdırmayı yeniden açar. */
+  fit = (): void => {
+    this.autoFit = true
+    this.redraw()
+  }
+
+  /** Sahnenin merkezi etrafında yakınlaştırır/uzaklaştırır (araç çubuğu düğmeleri için). */
+  zoomBy(factor: number): void {
+    const { width, height } = this.canvas.getBoundingClientRect()
+    this.autoFit = false
+    this.camera.zoomAt(width / 2, height / 2, factor)
+    this.redraw()
+  }
+
+  setGridVisible(visible: boolean): void {
+    this.gridVisible = visible
+    this.redraw()
+  }
+
   dispose(): void {
     this.observer.disconnect()
     const { canvas } = this
@@ -112,7 +149,7 @@ export class SceneRenderer {
     canvas.removeEventListener('pointermove', this.onPointerMove)
     canvas.removeEventListener('pointerup', this.onPointerEnd)
     canvas.removeEventListener('pointercancel', this.onPointerEnd)
-    canvas.removeEventListener('dblclick', this.onDoubleClick)
+    canvas.removeEventListener('dblclick', this.fit)
     canvas.style.cursor = ''
     this.ctx.setTransform(1, 0, 0, 1, 0, 0)
     this.ctx.clearRect(0, 0, canvas.width, canvas.height)
@@ -132,8 +169,15 @@ export class SceneRenderer {
     const { ctx } = this
     const view = { width, height, theme: this.theme }
 
+    if (this.autoFit) {
+      // Çizici sınır bildirmezse (veya sahne boşsa) tüm sahne varsayılır.
+      const bounds = this.drawer.getBounds?.(this.lastSnapshot, view) ?? { x: 0, y: 0, width, height }
+      this.camera.fitToView(bounds, view, FIT_INSETS)
+    }
+
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     ctx.clearRect(0, 0, width, height)
+    if (this.gridVisible) this.drawGrid(width, height)
 
     ctx.save()
     this.camera.apply(ctx)
@@ -142,7 +186,19 @@ export class SceneRenderer {
 
     this.drawer.drawOverlay?.(ctx, this.lastSnapshot, view)
     if (this.showStats) this.drawStats(width)
-    if (!this.camera.isDefault) this.drawCameraHint(height)
+    if (!this.autoFit) this.drawCameraHint(width, height)
+  }
+
+  /** Dünya koordinatına sabit noktalı arka plan; kamerayla birlikte kayar ve ölçeklenir. */
+  private drawGrid(width: number, height: number): void {
+    const { ctx } = this
+    const { step, offsetX, offsetY } = gridLayout(this.camera)
+    ctx.beginPath()
+    for (let x = offsetX; x < width; x += step) {
+      for (let y = offsetY; y < height; y += step) ctx.rect(x - 0.75, y - 0.75, 1.5, 1.5)
+    }
+    ctx.fillStyle = this.theme.border
+    ctx.fill()
   }
 
   private drawStats(width: number): void {
@@ -154,19 +210,20 @@ export class SceneRenderer {
     ctx.fillText(`${stats.fps.toFixed(0)} fps · çizim ${stats.renderMs.toFixed(2)} ms`, width - 12, 14)
   }
 
-  private drawCameraHint(height: number): void {
+  private drawCameraHint(width: number, height: number): void {
     const { ctx, theme } = this
     ctx.font = '11px system-ui, sans-serif'
     ctx.fillStyle = theme.muted
     ctx.textAlign = 'right'
     ctx.textBaseline = 'middle'
-    ctx.fillText(`${Math.round(this.camera.zoom * 100)}% · çift tıkla: sıfırla`, this.canvas.getBoundingClientRect().width - 12, height - 14)
+    ctx.fillText(`${Math.round(this.camera.zoom * 100)}% · çift tıkla: sığdır`, width - TOOLBAR_RESERVED_WIDTH, height - 14)
   }
 
   // ── kamera etkileşimi ──────────────────────────────────────────
 
   private onWheel = (e: WheelEvent): void => {
     e.preventDefault()
+    this.autoFit = false
     this.camera.zoomAt(e.offsetX, e.offsetY, Math.exp(-e.deltaY * WHEEL_ZOOM_SPEED))
     this.redraw()
   }
@@ -179,7 +236,11 @@ export class SceneRenderer {
 
   private onPointerMove = (e: PointerEvent): void => {
     if (!this.dragging || this.dragging.id !== e.pointerId) return
-    this.camera.panBy(e.clientX - this.dragging.x, e.clientY - this.dragging.y)
+    const dx = e.clientX - this.dragging.x
+    const dy = e.clientY - this.dragging.y
+    if (dx === 0 && dy === 0) return
+    this.autoFit = false
+    this.camera.panBy(dx, dy)
     this.dragging.x = e.clientX
     this.dragging.y = e.clientY
     this.redraw()
@@ -189,10 +250,5 @@ export class SceneRenderer {
     if (this.dragging?.id !== e.pointerId) return
     this.dragging = null
     this.canvas.style.cursor = 'grab'
-  }
-
-  private onDoubleClick = (): void => {
-    this.camera.reset()
-    this.redraw()
   }
 }

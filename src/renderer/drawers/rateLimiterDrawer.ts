@@ -1,5 +1,6 @@
 import type { PacketSnapshot, RateLimiterSnapshot } from '@/core/modules/rate-limiter/types'
-import type { SceneDrawer, SceneTheme, SceneView } from '../SceneRenderer'
+import type { Rect } from '../Camera'
+import type { SceneDrawer, SceneTheme } from '../SceneRenderer'
 import { drawLabel, drawLink, lerp, type Point } from './shared'
 
 const CLIENT_RADIUS = 20
@@ -18,19 +19,20 @@ interface Layout {
   serverH: number
 }
 
-function computeLayout(view: SceneView): Layout {
-  const { width, height } = view
-  const limiterW = Math.min(200, width * 0.3)
-  const serverW = Math.min(120, width * 0.18)
-  return {
-    client: { x: width * 0.1, y: height / 2 - 20 },
-    limiter: { x: width * 0.46, y: height / 2 - 20 },
-    limiterW,
-    limiterH: 128,
-    server: { x: width - serverW / 2 - width * 0.04, y: height / 2 - 20 },
-    serverW,
-    serverH: 70,
-  }
+// Yerleşim canvas boyutundan bağımsız, sabit bir dünya koordinat sistemindedir;
+// kamera onu sahneye sığdırır. Yükseklik, limiter kutusu + altındaki kuyruk noktalarını kapsar.
+const WORLD_WIDTH = 900
+const WORLD_HEIGHT = 330
+const CENTER_Y = 150
+
+const LAYOUT: Layout = {
+  client: { x: 90, y: CENTER_Y },
+  limiter: { x: 410, y: CENTER_Y },
+  limiterW: 200,
+  limiterH: 128,
+  server: { x: 810, y: CENTER_Y },
+  serverW: 120,
+  serverH: 70,
 }
 
 function legEndpoints(l: Layout, p: PacketSnapshot): [Point, Point] {
@@ -129,7 +131,7 @@ function drawPacket(ctx: CanvasRenderingContext2D, p: PacketSnapshot, l: Layout,
 export const rateLimiterDrawer: SceneDrawer<RateLimiterSnapshot> = {
   draw(ctx, snapshot, view) {
     const { theme } = view
-    const l = computeLayout(view)
+    const l = LAYOUT
 
     // Bağlantılar
     drawLink(ctx, { x: l.client.x + CLIENT_RADIUS, y: l.client.y }, { x: l.limiter.x - l.limiterW / 2, y: l.limiter.y }, theme.border)
@@ -154,6 +156,10 @@ export const rateLimiterDrawer: SceneDrawer<RateLimiterSnapshot> = {
     drawLabel(ctx, `alınan ${snapshot.totals.delivered}`, l.server.x, l.server.y + 12, theme.muted, 'center', 11)
 
     for (const p of snapshot.packets) drawPacket(ctx, p, l, theme)
+  },
+
+  getBounds(): Rect {
+    return { x: 0, y: 0, width: WORLD_WIDTH, height: WORLD_HEIGHT }
   },
 
   drawOverlay(ctx, _snapshot, view) {
