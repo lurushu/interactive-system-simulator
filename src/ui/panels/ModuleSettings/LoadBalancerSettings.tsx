@@ -32,6 +32,7 @@ export function LoadBalancerStrategyPicker({ sim }: { sim: Sim }) {
   return (
     <div>
       <SegmentedControl
+        columns={2}
         options={STRATEGY_OPTIONS}
         value={strategy}
         onChange={(value) => {
@@ -72,6 +73,7 @@ export function LoadBalancerSettings({ sim }: { sim: Sim }) {
       <div>
         <div className="mb-2 text-sm text-slate-300">{t('lb.set.strategy')}</div>
         <SegmentedControl
+          columns={2}
           options={STRATEGY_OPTIONS}
           value={strategy}
           onChange={(value) => {

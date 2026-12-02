@@ -1,19 +1,47 @@
+@import "@fontsource-variable/inter";
 @import "tailwindcss";
 
 /* class tabanlı karanlık tema: <html class="dark"> */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/*
+ * Tek bir nötr gri ölçek (zinc) ve tek bir vurgu rengi (indigo).
+ * Arayüz `slate-*` ve `sky-*` sınıflarını kullanmaya devam eder; ölçekleri burada yeniden
+ * tanımlamak tüm bileşenleri tek yerden yeniden temalar.
+ */
+@theme {
+  --font-sans: "Inter Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+
+  --color-slate-50: #fafafa;
+  --color-slate-100: #f4f4f5;
+  --color-slate-200: #e4e4e7;
+  --color-slate-300: #d4d4d8;
+  --color-slate-400: #a1a1aa;
+  --color-slate-500: #71717a;
+  --color-slate-600: #52525b;
+  --color-slate-700: #34343b;
+  --color-slate-800: #232328;
+  --color-slate-900: #121215;
+  --color-slate-950: #09090b;
+
+  --color-sky-200: #c7d2fe;
+  --color-sky-300: #a5b4fc;
+  --color-sky-400: #818cf8;
+  --color-sky-500: #6366f1;
+}
+
 /* Canvas çizicilerinin de okuyabilmesi için tema renkleri CSS değişkeni olarak tutulur. */
 :root {
-  --bg: #020617;        /* slate-950 */
-  --surface: #0f172a;   /* slate-900 */
-  --border: #1e293b;    /* slate-800 */
-  --text: #e2e8f0;      /* slate-200 */
-  --muted: #94a3b8;     /* slate-400 */
-  --accent: #38bdf8;    /* sky-400 */
-  --ok: #34d399;        /* emerald-400 */
-  --drop: #fb7185;      /* rose-400 */
-  --queued: #fbbf24;    /* amber-400 */
+  --bg: #09090b;
+  --surface: #17171b;
+  --border: #2a2a30;
+  --text: #e4e4e7;
+  --muted: #8b8b94;
+  --accent: #818cf8;
+  --ok: #5eead4;
+  --drop: #fb7185;
+  --queued: #fbbf24;
 }
 
 html,
@@ -26,5 +54,69 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: var(--font-sans);
+  font-feature-settings: "cv11", "ss01";
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+/* İnce, koyu kaydırma çubukları. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #34343b transparent;
+}
+
+:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 70%, transparent);
+  outline-offset: 2px;
+}
+
+/* Kaydırıcı: ince çizgi + yuvarlak tutamaç, vurgu rengiyle dolu kısım. */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 18px;
+  background: transparent;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 999px;
+  background: transparent;
+}
+input[type="range"]::-moz-range-track {
+  height: 3px;
+  border-radius: 999px;
+  background: transparent;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5.5px;
+  border-radius: 999px;
+  background: #f4f4f5;
+  border: 0;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+  transition: box-shadow 0.15s;
+}
+input[type="range"]::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: #f4f4f5;
+  border: 0;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+input[type="range"]:hover::-webkit-slider-thumb {
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
 }

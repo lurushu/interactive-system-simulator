@@ -4,18 +4,18 @@ import { formatValue } from './formatValue'
 
 /** Son değerlerin küçük çizgi grafiği. */
 function Sparkline({ values }: { values: readonly number[] }) {
-  if (values.length < 2) return <div className="h-6" />
+  if (values.length < 2) return <div className="mt-1 h-5" />
   const max = Math.max(...values, 1e-9)
   const points = values
     .map((v, i) => `${(i / (values.length - 1)) * 100},${24 - (v / max) * 22 - 1}`)
     .join(' ')
   return (
-    <svg viewBox="0 0 100 24" preserveAspectRatio="none" className="h-6 w-full">
+    <svg viewBox="0 0 100 24" preserveAspectRatio="none" className="mt-1 h-5 w-full opacity-80">
       <polyline
         points={points}
         fill="none"
         stroke="var(--accent)"
-        strokeWidth="1.5"
+        strokeWidth="1.25"
         vectorEffect="non-scaling-stroke"
       />
     </svg>
@@ -30,15 +30,13 @@ export function MetricsPanel() {
   if (metrics.length === 0) return <p className="text-sm text-slate-500">{t('metrics.waiting')}</p>
 
   return (
-    <ul className="flex flex-col gap-3">
+    <ul className="grid grid-cols-2 gap-x-4 gap-y-5">
       {metrics.map((metric) => (
-        <li key={metric.key} className="rounded-md border border-slate-800 bg-slate-950/50 p-3">
-          <div className="flex items-baseline justify-between">
-            <span className="text-xs text-slate-400">{t(metric.label)}</span>
-            <span className="tabular-nums text-lg text-slate-100">
-              {formatValue(metric.value, metric.unit)}
-              {metric.unit && <span className="ml-1 text-xs text-slate-500">{t(metric.unit)}</span>}
-            </span>
+        <li key={metric.key} className="min-w-0">
+          <div className="truncate text-[11px] text-slate-500" title={t(metric.label)}>{t(metric.label)}</div>
+          <div className="mt-0.5 flex items-baseline gap-1 tabular-nums">
+            <span className="text-xl font-semibold tracking-tight text-slate-50">{formatValue(metric.value, metric.unit)}</span>
+            {metric.unit && <span className="truncate text-[11px] text-slate-500">{t(metric.unit)}</span>}
           </div>
           <Sparkline values={history[metric.key] ?? []} />
         </li>

@@ -15,7 +15,7 @@ export function ScenarioButtons({ scenarios, onApply }: ScenarioButtonsProps) {
   const active = scenarios.find((s) => s.id === activeId)
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-1.5">
         {scenarios.map((s) => (
           <Button
             key={s.id}
@@ -30,7 +30,7 @@ export function ScenarioButtons({ scenarios, onApply }: ScenarioButtonsProps) {
           </Button>
         ))}
       </div>
-      {active && <p className="text-xs leading-snug text-slate-400">{t(active.description)}</p>}
+      {active && <p className="text-xs leading-relaxed text-slate-500">{t(active.description)}</p>}
     </div>
   )
 }

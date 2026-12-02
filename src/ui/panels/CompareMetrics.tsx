@@ -30,7 +30,7 @@ export function CompareMetricsTable({ a, b, nameA, nameB }: CompareMetricsProps)
         {a.map((metric) => {
           const other = bByKey.get(metric.key)
           return (
-            <tr key={metric.key} className="border-t border-slate-800">
+            <tr key={metric.key} className="border-t border-white/5">
               <th scope="row" className="py-1 pr-2 text-left font-normal text-slate-400">{t(metric.label)}</th>
               <td className="py-1 tabular-nums text-slate-200">{format(metric)}</td>
               <td className="py-1 tabular-nums text-slate-200">{other ? format(other) : '–'}</td>

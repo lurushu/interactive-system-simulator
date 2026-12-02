@@ -1,6 +1,7 @@
 import { createTranslator, type Lang, type Translate } from '@/i18n'
 import { Camera, type Insets, type Rect } from './Camera'
 import { FrameStats } from './FrameStats'
+import { SANS_FONT } from './drawers/shared'
 import { gridLayout } from './grid'
 
 /** Canvas çizicilerinin kullandığı renkler. Değerler styles/index.css'teki CSS değişkenlerinden okunur. */
@@ -225,7 +226,7 @@ export class SceneRenderer {
 
   private drawCameraHint(width: number, height: number): void {
     const { ctx, theme } = this
-    ctx.font = '11px system-ui, sans-serif'
+    ctx.font = `11px ${SANS_FONT}`
     ctx.fillStyle = theme.muted
     ctx.textAlign = 'right'
     ctx.textBaseline = 'middle'

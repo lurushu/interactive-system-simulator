@@ -16,15 +16,15 @@ export function LanguageSwitch() {
   const setLang = useAppStore((s) => s.setLang)
   const t = useT()
   return (
-    <div role="group" aria-label={t('lang.label')} className="flex shrink-0 overflow-hidden rounded-md border border-slate-700 text-xs">
+    <div role="group" aria-label={t('lang.label')} className="flex shrink-0 gap-0.5 rounded-lg bg-slate-800/60 p-0.5 text-[11px] ring-1 ring-inset ring-white/5">
       {LANGS.map((code: Lang) => (
         <button
           key={code}
           type="button"
           aria-pressed={lang === code}
           onClick={() => setLang(code)}
-          className={`px-2.5 py-1 font-medium uppercase transition-colors ${
-            lang === code ? 'bg-sky-400/15 text-sky-300' : 'text-slate-400 hover:bg-slate-800'
+          className={`rounded-md px-2.5 py-1 font-semibold uppercase tracking-wide transition-colors ${
+            lang === code ? 'bg-slate-700 text-slate-50' : 'text-slate-500 hover:text-slate-300'
           }`}
         >
           {code}
@@ -38,21 +38,25 @@ export function LanguageSwitch() {
 export function Sidebar({ modules, activeId, onSelect }: SidebarProps) {
   const t = useT()
   return (
-    <nav className="flex items-center gap-3 overflow-x-auto bg-slate-900 p-3 lg:flex-col lg:items-stretch lg:gap-0 lg:overflow-visible">
-      <h1 className="shrink-0 px-2 text-sm font-semibold tracking-wide text-sky-400 lg:mb-4">
+    <nav className="flex items-center gap-3 overflow-x-auto bg-slate-950 p-3 lg:flex-col lg:items-stretch lg:gap-0 lg:overflow-visible lg:px-4 lg:py-5">
+      <h1 className="flex shrink-0 items-center gap-2.5 px-2 text-[13px] font-semibold tracking-tight text-slate-100 lg:mb-7">
+        <span aria-hidden className="grid h-6 w-6 place-items-center rounded-md bg-sky-400/15 ring-1 ring-inset ring-sky-400/30">
+          <span className="h-2 w-2 rounded-sm bg-sky-400" />
+        </span>
         <span className="hidden sm:inline">{t('app.title')}</span>
         <span className="sm:hidden">{t('app.titleShort')}</span>
       </h1>
-      <ul className="flex gap-1 lg:flex-col">
+      <ul className="flex gap-0.5 lg:flex-col">
         {modules.map((module) => (
           <li key={module.id} className="shrink-0">
             <button
               type="button"
               onClick={() => onSelect(module.id)}
-              className={`flex w-full items-center justify-between gap-2 whitespace-nowrap rounded-md px-3 py-2 text-left text-sm transition-colors ${
+              aria-current={module.id === activeId ? 'page' : undefined}
+              className={`flex w-full items-center justify-between gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-left text-[13px] font-medium transition-colors ${
                 module.id === activeId
-                  ? 'bg-sky-400/10 text-sky-300'
-                  : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
+                  ? 'bg-slate-800/80 text-slate-50'
+                  : 'text-slate-500 hover:bg-slate-900 hover:text-slate-200'
               }`}
             >
               {module.label}
@@ -64,8 +68,8 @@ export function Sidebar({ modules, activeId, onSelect }: SidebarProps) {
       <div className="ml-auto lg:ml-0 lg:mt-4">
         <LanguageSwitch />
       </div>
-      <div className="mt-auto hidden space-y-1 border-t border-slate-800 px-2 pt-3 text-xs text-slate-500 lg:block">
-        <div className="font-medium text-slate-400">{t('sidebar.shortcuts')}</div>
+      <div className="mt-auto hidden space-y-1.5 px-2 pt-4 text-[11px] leading-relaxed text-slate-600 lg:block">
+        <div className="font-medium uppercase tracking-[0.12em] text-slate-500">{t('sidebar.shortcuts')}</div>
         <div>{t('sidebar.sc.pause')}</div>
         <div>{t('sidebar.sc.resetSpeed')}</div>
         <div>{t('sidebar.sc.steps')}</div>

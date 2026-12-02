@@ -24,6 +24,7 @@ export function RateLimiterAlgorithmPicker({ sim }: { sim: Sim }) {
   return (
     <div>
       <SegmentedControl
+        columns={2}
         options={ALGORITHM_OPTIONS}
         value={algorithm}
         onChange={(value) => {
@@ -63,6 +64,7 @@ export function RateLimiterSettings({ sim }: { sim: Sim }) {
       <div>
         <div className="mb-2 text-sm text-slate-300">{t('rl.set.algorithm')}</div>
         <SegmentedControl
+          columns={2}
           options={ALGORITHM_OPTIONS}
           value={algorithm}
           onChange={(value) => {

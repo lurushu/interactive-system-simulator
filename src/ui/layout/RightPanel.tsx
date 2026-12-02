@@ -18,7 +18,7 @@ export function RightPanel({ runtime, compare, onToggleCompare }: RightPanelProp
   const t = useT()
   if (!runtime) {
     return (
-      <aside className="bg-slate-900 p-4 text-sm text-slate-500">
+      <aside className="bg-slate-950 p-5 text-sm text-slate-500">
         {t('panel.notReady')}
       </aside>
     )
@@ -27,7 +27,7 @@ export function RightPanel({ runtime, compare, onToggleCompare }: RightPanelProp
   const { view, simB } = runtime
 
   return (
-    <aside className="flex flex-col overflow-y-auto bg-slate-900">
+    <aside className="flex flex-col overflow-y-auto bg-slate-950">
       <Section title={t('panel.simulation')}>
         <ControlsPanel runtime={runtime} />
       </Section>
@@ -36,7 +36,7 @@ export function RightPanel({ runtime, compare, onToggleCompare }: RightPanelProp
           <Button active={compare} aria-pressed={compare} onClick={onToggleCompare} className="w-full">
             {compare ? t('panel.compareOn') : t('panel.compareOff')}
           </Button>
-          <p className="mt-2 text-xs text-slate-500">{t('panel.compareNote')}</p>
+          <p className="mt-2.5 text-xs leading-relaxed text-slate-500">{t('panel.compareNote')}</p>
         </Section>
       )}
       {view.scenarios && view.applyScenario && (
