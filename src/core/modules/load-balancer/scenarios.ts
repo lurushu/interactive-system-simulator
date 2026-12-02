@@ -1,11 +1,12 @@
 import type { Scenario } from '@/core/engine/scenarios'
+import { m } from '@/i18n/messages'
 import type { LoadBalancerCommand } from './types'
 
 export const LOAD_BALANCER_SCENARIOS: Scenario<LoadBalancerCommand>[] = [
   {
     id: 'balanced',
-    label: 'Dengeli trafik',
-    description: 'Round Robin, 20 istek/sn: yük eşit dağılır, büyük sunucular boşta kalır.',
+    label: m('scen.lb.balanced.label'),
+    description: m('scen.lb.balanced.desc'),
     reset: true,
     commands: [
       { type: 'setStrategy', strategy: 'round-robin' },
@@ -14,8 +15,8 @@ export const LOAD_BALANCER_SCENARIOS: Scenario<LoadBalancerCommand>[] = [
   },
   {
     id: 'overload-rr',
-    label: 'Aşırı yük: Round Robin',
-    description: '40 istek/sn: küçük sunucular (S1, S2) taşar ve reddetmeye başlar.',
+    label: m('scen.lb.overload-rr.label'),
+    description: m('scen.lb.overload-rr.desc'),
     reset: true,
     commands: [
       { type: 'setStrategy', strategy: 'round-robin' },
@@ -24,8 +25,8 @@ export const LOAD_BALANCER_SCENARIOS: Scenario<LoadBalancerCommand>[] = [
   },
   {
     id: 'overload-weighted',
-    label: 'Aşırı yük: Ağırlıklı RR',
-    description: 'Aynı 40 istek/sn, ama büyük sunuculara daha çok yük verilir: reddedilme çok azalır.',
+    label: m('scen.lb.overload-weighted.label'),
+    description: m('scen.lb.overload-weighted.desc'),
     reset: true,
     commands: [
       { type: 'setStrategy', strategy: 'weighted-round-robin' },
@@ -34,8 +35,8 @@ export const LOAD_BALANCER_SCENARIOS: Scenario<LoadBalancerCommand>[] = [
   },
   {
     id: 'server-crash',
-    label: 'Sunucu çöküşü',
-    description: 'S3 çöker: yük kalan sunuculara kayar, kuyruklar uzar.',
+    label: m('scen.lb.server-crash.label'),
+    description: m('scen.lb.server-crash.desc'),
     reset: true,
     commands: [
       { type: 'setStrategy', strategy: 'least-connections' },
@@ -45,8 +46,8 @@ export const LOAD_BALANCER_SCENARIOS: Scenario<LoadBalancerCommand>[] = [
   },
   {
     id: 'sticky',
-    label: 'Yapışkan oturum',
-    description: 'IP Hash: aynı istemci hep aynı sunucuya gider (paket renkleri sunucuya göre kümelenir).',
+    label: m('scen.lb.sticky.label'),
+    description: m('scen.lb.sticky.desc'),
     reset: true,
     commands: [
       { type: 'setStrategy', strategy: 'ip-hash' },

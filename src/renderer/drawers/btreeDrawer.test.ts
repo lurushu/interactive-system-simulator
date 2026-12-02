@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { BTreeSim } from '@/core/modules/btree/BTreeSim'
 import { DEFAULT_CONFIG } from '@/core/modules/btree/config'
-import { fakeContext, testTheme } from '../testUtils'
+import { fakeContext, testTheme, testT } from '../testUtils'
 import { btreeDrawer } from './btreeDrawer'
 
-const view = { width: 900, height: 500, theme: testTheme }
+const view = { width: 900, height: 500, theme: testTheme, t: testT }
 
 describe('btreeDrawer', () => {
   it('hazır ağacı hata vermeden çizer', () => {

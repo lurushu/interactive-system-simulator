@@ -21,7 +21,7 @@ describe('Load Balancer olayları', () => {
     sim.dispatch({ type: 'setServerHealthy', serverId: 's2', healthy: false })
     sim.dispatch({ type: 'setServerHealthy', serverId: 's2', healthy: true })
     expect(events.map((e) => e.severity)).toEqual(['error', 'success'])
-    expect(events[0].message).toContain('S2')
+    expect(events[0].message).toEqual({ key: 'lb.log.crashed', params: { server: 'S2' } })
   })
 
   it('reddetmeleri tek tek değil, başlangıç ve bitiş olarak (dönem) yazar', () => {
@@ -30,7 +30,7 @@ describe('Load Balancer olayları', () => {
     const events = collect(sim)
     for (let i = 0; i < 60 * 20; i++) sim.tick(1 / 60)
     const drops = sim.getSnapshot().totals.dropped
-    const starts = events.filter((e) => e.message.includes('reddedilmeye başladı'))
+    const starts = events.filter((e) => e.message.key === 'lb.log.dropStart')
     expect(drops).toBeGreaterThan(50)
     // Yüzlerce red olsa da günlük satırları çok daha azdır.
     expect(events.length).toBeLessThan(drops / 5)
@@ -44,7 +44,7 @@ describe('Load Balancer olayları', () => {
     const events = collect(sim)
     sim.dispatch({ type: 'setRps', value: 0 })
     for (let i = 0; i < 60 * 20; i++) sim.tick(1 / 60)
-    expect(events.some((e) => /reddetme durdu \(\d+ istek\)/.test(e.message))).toBe(true)
+    expect(events.some((e) => e.message.key === 'lb.log.dropStop')).toBe(true)
   })
 
   it('abonelik iptal edilebilir', () => {
@@ -65,10 +65,10 @@ describe('Rate Limiter olayları', () => {
     for (let i = 0; i < 60 * 10; i++) sim.tick(1 / 60)
     sim.dispatch({ type: 'setRps', value: 0 })
     for (let i = 0; i < 60 * 10; i++) sim.tick(1 / 60)
-    const messages = events.map((e) => e.message)
-    expect(messages.some((m) => m.includes('ani yük'))).toBe(true)
-    expect(messages.some((m) => m.includes('reddedilmeye başladı'))).toBe(true)
-    expect(messages.some((m) => /Reddetme durdu \(\d+ istek\)/.test(m))).toBe(true)
+    const keys = events.map((e) => e.message.key)
+    expect(keys).toContain('rl.log.sendBurst')
+    expect(keys).toContain('rl.log.rejectStart')
+    expect(keys).toContain('rl.log.rejectStop')
   })
 })
 
@@ -77,9 +77,9 @@ describe('B-Tree olayları', () => {
     const sim = new BTreeSim(BTREE)
     const events = collect(sim)
     for (const key of [40, 50, 60, 70, 80, 90]) sim.dispatch({ type: 'insert', key })
-    const messages = events.map((e) => e.message)
-    expect(messages.some((m) => m.startsWith('Ekleme: 40'))).toBe(true)
-    expect(messages.some((m) => m.startsWith('Düğüm bölündü'))).toBe(true)
+    const logged = events.map((e) => e.message)
+    expect(logged).toContainEqual({ key: 'bt.log.op.insert', params: { key: 40 } })
+    expect(logged.some((m) => m.key === 'bt.log.split')).toBe(true)
   })
 
   it('olmayan anahtarı silmek hata olayı üretir', () => {

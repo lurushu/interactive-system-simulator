@@ -3,6 +3,7 @@ import type {
   PacketSnapshot,
   ServerSnapshot,
 } from '@/core/modules/load-balancer/types'
+import type { Translate } from '@/i18n'
 import type { Rect } from '../Camera'
 import type { SceneDrawer, SceneTheme } from '../SceneRenderer'
 import { drawLabel, drawLink, lerp, type Point } from './shared'
@@ -71,6 +72,7 @@ function drawServer(
   center: Point,
   layout: Layout,
   theme: SceneTheme,
+  t: Translate,
 ): void {
   const { boxW, boxH } = layout
   const left = center.x - boxW / 2
@@ -104,9 +106,9 @@ function drawServer(
   ctx.fillStyle = theme.queued
   ctx.fillRect(left + pad, barY, barW * Math.min(s.queued / s.queueLimit, 1), 6)
 
-  drawLabel(ctx, `işlenen ${s.served}`, left + pad, top + boxH - 12, theme.muted, 'left', 10)
+  drawLabel(ctx, t('lb.draw.served', { count: s.served }), left + pad, top + boxH - 12, theme.muted, 'left', 10)
   if (s.dropped > 0) {
-    drawLabel(ctx, `red ${s.dropped}`, left + boxW - pad, top + boxH - 12, theme.drop, 'right', 10)
+    drawLabel(ctx, t('lb.draw.dropped', { count: s.dropped }), left + boxW - pad, top + boxH - 12, theme.drop, 'right', 10)
   }
   ctx.restore()
 }
@@ -151,7 +153,7 @@ export const loadBalancerDrawer: SceneDrawer<LoadBalancerSnapshot> = {
     ctx.arc(client.x, client.y, CLIENT_RADIUS, 0, Math.PI * 2)
     ctx.fill()
     ctx.stroke()
-    drawLabel(ctx, 'İstemciler', client.x, client.y + CLIENT_RADIUS + 14, theme.muted)
+    drawLabel(ctx, view.t('lb.draw.clients'), client.x, client.y + CLIENT_RADIUS + 14, theme.muted)
 
     // Load balancer
     ctx.fillStyle = theme.surface
@@ -164,7 +166,7 @@ export const loadBalancerDrawer: SceneDrawer<LoadBalancerSnapshot> = {
     drawLabel(ctx, snapshot.strategyLabel, lb.x, lb.y + LB_HALF + 14, theme.muted)
 
     // Sunucular
-    for (const s of snapshot.servers) drawServer(ctx, s, layout.servers.get(s.id)!, layout, theme)
+    for (const s of snapshot.servers) drawServer(ctx, s, layout.servers.get(s.id)!, layout, theme, view.t)
 
     // Paketler en üstte
     for (const p of snapshot.packets) drawPacket(ctx, p, layout, theme)
@@ -175,6 +177,6 @@ export const loadBalancerDrawer: SceneDrawer<LoadBalancerSnapshot> = {
   },
 
   drawOverlay(ctx, _snapshot, view) {
-    drawLabel(ctx, 'Paket rengi = istemci', 12, view.height - 14, view.theme.muted, 'left', 11)
+    drawLabel(ctx, view.t('lb.draw.packetColor'), 12, view.height - 14, view.theme.muted, 'left', 11)
   },
 }

@@ -1,4 +1,5 @@
 import type { BTreeSnapshot, NodeSnapshot, StepKind } from '@/core/modules/btree/types'
+import type { Translate } from '@/i18n'
 import type { Rect } from '../Camera'
 import type { SceneDrawer, SceneTheme } from '../SceneRenderer'
 import { drawLabel, drawLink } from './shared'
@@ -11,8 +12,6 @@ const GAP_Y = 60
 const LABEL_HEADROOM = 16
 /** Ekrana sabit yazıların sol boşluğu. */
 const OVERLAY_X = 24
-
-const OPERATION_LABEL = { insert: 'Ekle', delete: 'Sil', search: 'Ara' } as const
 
 interface LayoutNode {
   snap: NodeSnapshot
@@ -91,6 +90,7 @@ interface DrawContext {
   tone: string
   highlightNodes: Set<number>
   highlightKeys: Set<number>
+  t: Translate
 }
 
 function drawEdges(d: DrawContext, node: LayoutNode): void {
@@ -136,8 +136,8 @@ function drawNode(d: DrawContext, node: LayoutNode): void {
     drawLabel(ctx, String(key), cellLeft + CELL_W / 2, y + NODE_H / 2, emphasized ? d.tone : theme.text, 'center', 14)
   })
 
-  if (overflow) drawLabel(ctx, 'taştı', node.cx, y - 10, theme.drop, 'center', 11)
-  else if (underflow) drawLabel(ctx, 'eksik', node.cx, y - 10, theme.queued, 'center', 11)
+  if (overflow) drawLabel(ctx, d.t('bt.draw.overflow'), node.cx, y - 10, theme.drop, 'center', 11)
+  else if (underflow) drawLabel(ctx, d.t('bt.draw.underflow'), node.cx, y - 10, theme.queued, 'center', 11)
 
   node.children.forEach((c) => drawNode(d, c))
 }
@@ -153,6 +153,7 @@ export const btreeDrawer: SceneDrawer<BTreeSnapshot> = {
       tone: highlightColor(snapshot.kind, view.theme),
       highlightNodes: new Set(snapshot.highlight.nodeIds),
       highlightKeys: new Set(snapshot.highlight.keys),
+      t: view.t,
     }
     drawEdges(d, root)
     drawNode(d, root)
@@ -166,22 +167,22 @@ export const btreeDrawer: SceneDrawer<BTreeSnapshot> = {
 
   /** Ekrana sabit bilgi: bu adımda ne oluyor, adım sayacı, gösterge. */
   drawOverlay(ctx, snapshot, view) {
-    const { theme, width, height } = view
-    drawLabel(ctx, snapshot.message, OVERLAY_X, 26, theme.text, 'left', 15)
+    const { theme, width, height, t } = view
+    drawLabel(ctx, t(snapshot.message), OVERLAY_X, 26, theme.text, 'left', 15)
     const detail = snapshot.operation
-      ? `${OPERATION_LABEL[snapshot.operation.type]} ${snapshot.operation.key} · Adım ${snapshot.frameIndex + 1} / ${snapshot.frameCount}`
-      : `Derece ${snapshot.order}: düğüm başına en fazla ${snapshot.maxKeys}, en az ${snapshot.minKeys} anahtar (kök hariç)`
+      ? t('bt.draw.opStep', { op: t(`bt.op.${snapshot.operation.type}`), key: snapshot.operation.key, step: snapshot.frameIndex + 1, total: snapshot.frameCount })
+      : t('bt.draw.rules', { order: snapshot.order, max: snapshot.maxKeys, min: snapshot.minKeys })
     drawLabel(ctx, detail, OVERLAY_X, 50, theme.muted, 'left', 12)
 
     drawLabel(
       ctx,
-      'Çerçeveli düğümler bu adımda işlenir · Kırmızı: taşma · Turuncu: eksik anahtar',
+      t('bt.draw.legend'),
       OVERLAY_X,
       height - 14,
       theme.muted,
       'left',
       11,
     )
-    if (!snapshot.tree) drawLabel(ctx, 'Ağaç boş', width / 2, height / 2, theme.muted, 'center', 16)
+    if (!snapshot.tree) drawLabel(ctx, t('bt.draw.empty'), width / 2, height / 2, theme.muted, 'center', 16)
   },
 }

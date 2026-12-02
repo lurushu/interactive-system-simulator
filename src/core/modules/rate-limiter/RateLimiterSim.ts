@@ -1,6 +1,7 @@
 import { EpisodeTracker } from '@/core/engine/episodes'
 import { Rng } from '@/core/engine/Rng'
 import { SimEvents } from '@/core/engine/SimEvents'
+import { m } from '@/i18n/messages'
 import type { Simulation } from '@/core/engine/Simulation'
 import { RateWindow } from '@/core/engine/stats'
 import type { LogEvent, Metric } from '@/core/engine/types'
@@ -77,7 +78,7 @@ export class RateLimiterSim implements Simulation<RateLimiterSnapshot, RateLimit
       (p) => p.status === 'moving' || p.status === 'queued' || (p.status === 'dropped' && p.ttl > 0),
     )
     for (const { count } of this.rejectEpisodes.expire(this.time)) {
-      this.events.emit(this.time, 'info', `Reddetme durdu (${count} istek)`)
+      this.events.emit(this.time, 'info', m('rl.log.rejectStop', { count }))
     }
   }
 
@@ -107,29 +108,29 @@ export class RateLimiterSim implements Simulation<RateLimiterSnapshot, RateLimit
       case 'setRps':
         this.rps = this.validRps(command.value)
         this.scheduleNextArrival()
-        this.events.emit(this.time, 'info', `Trafik ${this.rps} istek/sn olarak ayarlandı`)
+        this.events.emit(this.time, 'info', m('rl.log.rps', { rps: this.rps }))
         break
       case 'setAlgorithm':
         this.algorithm = command.algorithm
         this.replaceLimiter()
-        this.events.emit(this.time, 'info', `Algoritma: ${this.limiter.label}`)
+        this.events.emit(this.time, 'info', m('rl.log.algorithm', { name: this.limiter.label }))
         break
       case 'setRate':
         this.rate = this.validRate(command.value)
         this.replaceLimiter()
-        this.events.emit(this.time, 'info', `Hız sınırı ${this.rate} istek/sn`)
+        this.events.emit(this.time, 'info', m('rl.log.rate', { rate: this.rate }))
         break
       case 'setBurst':
         this.burst = this.validBurst(command.value)
         this.replaceLimiter()
-        this.events.emit(this.time, 'info', `Burst kapasitesi ${this.burst}`)
+        this.events.emit(this.time, 'info', m('rl.log.burst', { burst: this.burst }))
         break
       case 'sendBurst':
         if (!Number.isInteger(command.count) || command.count < 1) {
           throw new RangeError(`Geçersiz istek sayısı: ${command.count}`)
         }
         this.burstRemaining += Math.min(command.count, MAX_BURST_COUNT)
-        this.events.emit(this.time, 'warning', `${Math.min(command.count, MAX_BURST_COUNT)} istekli ani yük (burst) gönderildi`)
+        this.events.emit(this.time, 'warning', m('rl.log.sendBurst', { count: Math.min(command.count, MAX_BURST_COUNT) }))
         break
     }
   }
@@ -159,13 +160,13 @@ export class RateLimiterSim implements Simulation<RateLimiterSnapshot, RateLimit
     const passed = this.passedWindow.count(this.time)
     const rejected = this.rejectedWindow.count(this.time)
     const metrics: Metric[] = [
-      { key: 'incoming', label: 'Gelen', value: this.sentWindow.rate(this.time), unit: 'istek/sn' },
-      { key: 'passed', label: 'Geçen', value: this.passedWindow.rate(this.time), unit: 'istek/sn' },
-      { key: 'rejected', label: 'Reddedilen', value: this.rejectedWindow.rate(this.time), unit: 'istek/sn' },
-      { key: 'rejectPct', label: 'Red oranı', value: passed + rejected === 0 ? 0 : (rejected / (passed + rejected)) * 100, unit: '%' },
+      { key: 'incoming', label: m('metric.rl.incoming'), value: this.sentWindow.rate(this.time), unit: m('unit.rps') },
+      { key: 'passed', label: m('metric.rl.passed'), value: this.passedWindow.rate(this.time), unit: m('unit.rps') },
+      { key: 'rejected', label: m('metric.rl.rejected'), value: this.rejectedWindow.rate(this.time), unit: m('unit.rps') },
+      { key: 'rejectPct', label: m('metric.rl.rejectPct'), value: passed + rejected === 0 ? 0 : (rejected / (passed + rejected)) * 100, unit: m('unit.percent') },
     ]
     if (this.algorithm === 'leaky-bucket') {
-      metrics.push({ key: 'queueDepth', label: 'Kuyrukta bekleyen', value: this.waiting.length })
+      metrics.push({ key: 'queueDepth', label: m('metric.rl.queueDepth'), value: this.waiting.length })
     }
     return metrics
   }
@@ -264,7 +265,7 @@ export class RateLimiterSim implements Simulation<RateLimiterSnapshot, RateLimit
     this.rejected++
     this.rejectedWindow.record(this.time)
     if (this.rejectEpisodes.hit(REJECT_KEY, this.time)) {
-      this.events.emit(this.time, 'warning', 'İstekler reddedilmeye başladı')
+      this.events.emit(this.time, 'warning', m('rl.log.rejectStart'))
     }
   }
 }

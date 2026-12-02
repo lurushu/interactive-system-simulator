@@ -1,3 +1,4 @@
+import { m } from '@/i18n/messages'
 import { ALGORITHM_LABELS, type Decision, type LimiterParams, type LimiterState, type RateLimiter } from './Algorithm'
 
 /**
@@ -39,6 +40,6 @@ export class LeakyBucket implements RateLimiter {
   }
 
   getState(): LimiterState {
-    return { level: this.queued, capacity: this.capacity, label: 'Kuyruk', meaning: 'used', windowProgress: null }
+    return { level: this.queued, capacity: this.capacity, label: m('rl.state.queue'), meaning: 'used', windowProgress: null }
   }
 }

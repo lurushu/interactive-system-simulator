@@ -1,3 +1,4 @@
+import { m } from '@/i18n/messages'
 import { BTreeSim } from '@/core/modules/btree/BTreeSim'
 import { DEFAULT_CONFIG } from '@/core/modules/btree/config'
 import type { BTreeCommand, BTreeSnapshot } from '@/core/modules/btree/types'
@@ -10,7 +11,7 @@ import { scenarioSupport } from './scenarioSupport'
 export const btreeView: ModuleView<BTreeSnapshot, BTreeCommand> = {
   id: 'btree-index',
   label: 'B-Tree Index',
-  description: 'Ekleme, silme ve aramada split/merge adımlarını ileri-geri oynatın.',
+  description: m('bt.description'),
   createSimulation: () => new BTreeSim(DEFAULT_CONFIG),
   drawer: btreeDrawer,
   renderSettings: (sim) => <BTreeSettings sim={sim} />,

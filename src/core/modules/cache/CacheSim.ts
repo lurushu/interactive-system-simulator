@@ -1,4 +1,5 @@
 import { EpisodeTracker } from '@/core/engine/episodes'
+import { m } from '@/i18n/messages'
 import { Rng } from '@/core/engine/Rng'
 import { SimEvents } from '@/core/engine/SimEvents'
 import type { Simulation } from '@/core/engine/Simulation'
@@ -82,7 +83,7 @@ export class CacheSim implements Simulation<CacheSnapshot, CacheCommand> {
     for (const e of this.evicted) e.age += dt / EVICT_DISPLAY_TIME
     this.evicted = this.evicted.filter((e) => e.age < 1)
     for (const { count } of this.evictionEpisodes.expire(this.time)) {
-      this.events.emit(this.time, 'info', `Tahliye durdu (${count} kayıt atıldı)`)
+      this.events.emit(this.time, 'info', m('cache.log.evictStop', { count }))
     }
   }
 
@@ -110,12 +111,12 @@ export class CacheSim implements Simulation<CacheSnapshot, CacheCommand> {
       case 'setRps':
         this.rps = this.validRps(command.value)
         this.scheduleNextArrival()
-        this.events.emit(this.time, 'info', `Trafik ${this.rps} istek/sn olarak ayarlandı`)
+        this.events.emit(this.time, 'info', m('cache.log.rps', { rps: this.rps }))
         break
       case 'setPolicy':
         this.cache.setPolicy(command.policy)
         this.fullAnnounced = false
-        this.events.emit(this.time, 'info', `Politika: ${POLICY_LABELS[command.policy]} (önbellek boşaltıldı)`)
+        this.events.emit(this.time, 'info', m('cache.log.policy', { name: POLICY_LABELS[command.policy] }))
         break
       case 'setCapacity': {
         if (!Number.isInteger(command.value) || command.value < MIN_CAPACITY || command.value > MAX_CAPACITY) {
@@ -123,13 +124,13 @@ export class CacheSim implements Simulation<CacheSnapshot, CacheCommand> {
         }
         const dropped = this.cache.resize(command.value)
         for (const key of dropped) this.recordEviction(key)
-        this.events.emit(this.time, 'info', `Kapasite ${command.value} slot`)
+        this.events.emit(this.time, 'info', m('cache.log.capacity', { slots: command.value }))
         break
       }
       case 'setSkew':
         this.skew = this.validSkew(command.value)
         this.buildDistribution()
-        this.events.emit(this.time, 'info', `Çarpıklık ${this.skew.toFixed(1)}`)
+        this.events.emit(this.time, 'info', m('cache.log.skew', { skew: this.skew.toFixed(1) }))
         break
       case 'request':
         if (!Number.isInteger(command.key) || command.key < 1 || command.key > this.config.keySpace) {
@@ -141,7 +142,7 @@ export class CacheSim implements Simulation<CacheSnapshot, CacheCommand> {
         if (!Number.isInteger(command.count) || command.count < 1) throw new RangeError(`Geçersiz adet: ${command.count}`)
         const count = Math.min(command.count, MAX_SCAN)
         this.scanRemaining += count
-        this.events.emit(this.time, 'warning', `${count} anahtarlık tarama (sıralı istek) gönderildi`)
+        this.events.emit(this.time, 'warning', m('cache.log.scan', { count }))
         break
       }
     }
@@ -177,10 +178,10 @@ export class CacheSim implements Simulation<CacheSnapshot, CacheCommand> {
     const hits = this.hitWindow.count(this.time)
     const misses = this.missWindow.count(this.time)
     return [
-      { key: 'hitRatio', label: 'Hit oranı', value: hits + misses === 0 ? 0 : (hits / (hits + misses)) * 100, unit: '%' },
-      { key: 'latencyAvg', label: 'Ort. gecikme', value: this.latencies.mean() * 1000, unit: 'ms' },
-      { key: 'fill', label: 'Doluluk', value: this.cache.size, unit: `/ ${this.cache.capacitySlots} slot` },
-      { key: 'evictions', label: 'Tahliye (toplam)', value: this.evictions },
+      { key: 'hitRatio', label: m('metric.cache.hitRatio'), value: hits + misses === 0 ? 0 : (hits / (hits + misses)) * 100, unit: m('unit.percent') },
+      { key: 'latencyAvg', label: m('metric.latencyAvg'), value: this.latencies.mean() * 1000, unit: m('unit.ms') },
+      { key: 'fill', label: m('metric.cache.fill'), value: this.cache.size, unit: m('unit.slotsOf', { cap: this.cache.capacitySlots }) },
+      { key: 'evictions', label: m('metric.cache.evictions'), value: this.evictions },
     ]
   }
 
@@ -306,13 +307,13 @@ export class CacheSim implements Simulation<CacheSnapshot, CacheCommand> {
     this.evictions++
     this.evicted.push({ key, age: 0 })
     if (this.evictionEpisodes.hit(EVICTION_KEY, this.time)) {
-      this.events.emit(this.time, 'warning', `Önbellek dolu: tahliye başladı (ilk atılan: ${key})`)
+      this.events.emit(this.time, 'warning', m('cache.log.evictStart', { key }))
     }
   }
 
   private announceIfFull(): void {
     if (this.fullAnnounced || this.cache.size < this.cache.capacitySlots) return
     this.fullAnnounced = true
-    this.events.emit(this.time, 'info', 'Önbellek doldu')
+    this.events.emit(this.time, 'info', m('cache.log.full'))
   }
 }

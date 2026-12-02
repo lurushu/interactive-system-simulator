@@ -1,8 +1,6 @@
 import { useMetricsStore } from '@/state/metricsStore'
-
-function formatValue(value: number, unit?: string): string {
-  return unit === 'istek/sn' || unit === '%' ? value.toFixed(1) : value.toFixed(0)
-}
+import { useT } from '../hooks/useT'
+import { formatValue } from './formatValue'
 
 /** Son değerlerin küçük çizgi grafiği. */
 function Sparkline({ values }: { values: readonly number[] }) {
@@ -25,23 +23,24 @@ function Sparkline({ values }: { values: readonly number[] }) {
 }
 
 export function MetricsPanel() {
+  const t = useT()
   const metrics = useMetricsStore((s) => s.metrics)
   const history = useMetricsStore((s) => s.history)
 
-  if (metrics.length === 0) return <p className="text-sm text-slate-500">Veri bekleniyor…</p>
+  if (metrics.length === 0) return <p className="text-sm text-slate-500">{t('metrics.waiting')}</p>
 
   return (
     <ul className="flex flex-col gap-3">
-      {metrics.map((m) => (
-        <li key={m.key} className="rounded-md border border-slate-800 bg-slate-950/50 p-3">
+      {metrics.map((metric) => (
+        <li key={metric.key} className="rounded-md border border-slate-800 bg-slate-950/50 p-3">
           <div className="flex items-baseline justify-between">
-            <span className="text-xs text-slate-400">{m.label}</span>
+            <span className="text-xs text-slate-400">{t(metric.label)}</span>
             <span className="tabular-nums text-lg text-slate-100">
-              {formatValue(m.value, m.unit)}
-              {m.unit && <span className="ml-1 text-xs text-slate-500">{m.unit}</span>}
+              {formatValue(metric.value, metric.unit)}
+              {metric.unit && <span className="ml-1 text-xs text-slate-500">{t(metric.unit)}</span>}
             </span>
           </div>
-          <Sparkline values={history[m.key] ?? []} />
+          <Sparkline values={history[metric.key] ?? []} />
         </li>
       ))}
     </ul>

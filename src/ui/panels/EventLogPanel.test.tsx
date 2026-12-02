@@ -1,6 +1,7 @@
 import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import type { LogEntry } from '@/state/eventLogStore'
+import { m } from '@/i18n/messages'
 import { EventLogList } from './EventLogPanel'
 import { formatLogTime } from './formatLogTime'
 import { ScenarioButtons } from './ScenarioPanel'
@@ -20,11 +21,11 @@ describe('EventLogList', () => {
 
   it('en yeni olayı üstte gösterir', () => {
     const entries: LogEntry[] = [
-      { id: 1, time: 1, severity: 'info', message: 'ilk-olay' },
-      { id: 2, time: 2, severity: 'error', message: 'son-olay' },
+      { id: 1, time: 1, severity: 'info', message: m('lb.log.rps', { rps: 111 }) },
+      { id: 2, time: 2, severity: 'error', message: m('lb.log.rps', { rps: 222 }) },
     ]
     const html = renderToString(<EventLogList entries={entries} />)
-    expect(html.indexOf('son-olay')).toBeLessThan(html.indexOf('ilk-olay'))
+    expect(html.indexOf('222')).toBeLessThan(html.indexOf('111'))
   })
 })
 
@@ -33,13 +34,13 @@ describe('ScenarioButtons', () => {
     const html = renderToString(
       <ScenarioButtons
         scenarios={[
-          { id: 'a', label: 'Senaryo A', description: 'açıklama a' },
-          { id: 'b', label: 'Senaryo B', description: 'açıklama b' },
+          { id: 'a', label: m('scen.lb.balanced.label'), description: m('scen.lb.balanced.desc') },
+          { id: 'b', label: m('scen.lb.sticky.label'), description: m('scen.lb.sticky.desc') },
         ]}
         onApply={() => {}}
       />,
     )
-    expect(html).toContain('Senaryo A')
-    expect(html).toContain('Senaryo B')
+    expect(html).toContain('Dengeli trafik')
+    expect(html).toContain('Yapışkan oturum')
   })
 })

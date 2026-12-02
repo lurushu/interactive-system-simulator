@@ -1,11 +1,12 @@
 import type { Scenario } from '@/core/engine/scenarios'
+import { m } from '@/i18n/messages'
 import type { BTreeCommand } from './types'
 
 export const BTREE_SCENARIOS: Scenario<BTreeCommand>[] = [
   {
     id: 'split-cascade',
-    label: 'Bölünme zinciri',
-    description: 'Boş ağaca sıralı anahtarlar: düğümler bölünür, kök yükselir.',
+    label: m('scen.bt.split-cascade.label'),
+    description: m('scen.bt.split-cascade.desc'),
     reset: false,
     commands: [
       { type: 'clear' },
@@ -14,22 +15,22 @@ export const BTREE_SCENARIOS: Scenario<BTreeCommand>[] = [
   },
   {
     id: 'bulk-random',
-    label: 'Rastgele 30 anahtar',
-    description: 'Ağaç büyür: yüksekliğin yavaş, genişliğin hızlı arttığını izleyin.',
+    label: m('scen.bt.bulk-random.label'),
+    description: m('scen.bt.bulk-random.desc'),
     reset: true,
     commands: [{ type: 'clear' }, { type: 'insertRandom', count: 30 }],
   },
   {
     id: 'delete-merge',
-    label: 'Silme ve birleştirme',
-    description: 'Küçük ağaçtan anahtar silinir: ödünç alma ve birleştirme adımlarını görün.',
+    label: m('scen.bt.delete-merge.label'),
+    description: m('scen.bt.delete-merge.desc'),
     reset: true,
     commands: [{ type: 'delete', key: 5 }],
   },
   {
     id: 'shrink',
-    label: 'Ağaç küçülüyor',
-    description: 'Art arda silmeler: kök küçülür, ağaç bir seviye alçalır.',
+    label: m('scen.bt.shrink.label'),
+    description: m('scen.bt.shrink.desc'),
     reset: true,
     commands: [
       { type: 'delete', key: 5 },

@@ -6,13 +6,13 @@ import { LoadBalancerSim } from '@/core/modules/load-balancer/LoadBalancerSim'
 import type { ServerConfig } from '@/core/modules/load-balancer/types'
 import { DEFAULT_CONFIG as RL } from '@/core/modules/rate-limiter/config'
 import { RateLimiterSim } from '@/core/modules/rate-limiter/RateLimiterSim'
-import { testTheme } from '../testUtils'
+import { testTheme, testT } from '../testUtils'
 import { btreeDrawer } from './btreeDrawer'
 import { loadBalancerDrawer } from './loadBalancerDrawer'
 import { rateLimiterDrawer } from './rateLimiterDrawer'
 
-const view = { width: 900, height: 500, theme: testTheme }
-const view2 = { width: 300, height: 200, theme: testTheme }
+const view = { width: 900, height: 500, theme: testTheme, t: testT }
+const view2 = { width: 300, height: 200, theme: testTheme, t: testT }
 
 describe('getBounds: sahne boyutundan bağımsız, sabit dünya yerleşimi', () => {
   it('Load Balancer: sınırlar canvas boyutuna bağlı değildir, sunucu sayısıyla büyür', () => {

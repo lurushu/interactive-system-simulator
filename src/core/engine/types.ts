@@ -1,9 +1,11 @@
-/** Sağ paneldeki canlı metrik kartlarının tek bir satırı. */
+import type { Msg } from '@/i18n/messages'
+
+/** Sağ paneldeki canlı metrik kartlarının tek bir satırı. Etiket ve birim dilden bağımsız mesajdır. */
 export interface Metric {
   key: string
-  label: string
+  label: Msg
   value: number
-  unit?: string
+  unit?: Msg
 }
 
 export type LogSeverity = 'info' | 'success' | 'warning' | 'error'
@@ -13,5 +15,5 @@ export interface LogEvent {
   /** Olayın gerçekleştiği sanal zaman (saniye). */
   time: number
   severity: LogSeverity
-  message: string
+  message: Msg
 }

@@ -1,3 +1,4 @@
+import type { Msg } from '@/i18n/messages'
 /** İzdeki bir adımın türü. Çizici renk tonunu buna göre seçer. */
 export type StepKind =
   | 'start'
@@ -26,8 +27,8 @@ export interface NodeSnapshot {
 
 export interface TraceFrame {
   kind: StepKind
-  /** Bu adımda ne olduğunu anlatan Türkçe açıklama. */
-  message: string
+  /** Bu adımda ne olduğunu anlatan, dilden bağımsız açıklama. */
+  message: Msg
   /** Bu adımdan SONRAKİ ağaç durumu. Boş ağaçta null. */
   tree: NodeSnapshot | null
   /** Bu adımda öne çıkarılacak düğümler ve anahtarlar. */
@@ -80,7 +81,7 @@ export interface BTreeSnapshot {
   highlight: { nodeIds: number[]; keys: number[] }
   /** İz yokken 'idle'. */
   kind: StepKind | 'idle'
-  message: string
+  message: Msg
   operation: { type: TraceOperation; key: number } | null
   /** Gösterilen adım ve toplam adım sayısı (iz yoksa 0 / 0). */
   frameIndex: number

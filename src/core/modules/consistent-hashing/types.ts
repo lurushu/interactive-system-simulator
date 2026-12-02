@@ -1,3 +1,5 @@
+import type { Msg } from '@/i18n/messages'
+
 export interface ConsistentHashingConfig {
   /** Başlangıçtaki sunucu sayısı. */
   serverCount: number
@@ -55,5 +57,5 @@ export interface ConsistentHashingSnapshot {
     balance: number
   }
   /** Son değişikliğin kısa açıklaması (sahne başlığı için). */
-  lastChange: string
+  lastChange: Msg
 }

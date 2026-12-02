@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { m } from '@/i18n/messages'
 import type { Scenario } from '@/core/engine/scenarios'
 import { BTreeSim } from '@/core/modules/btree/BTreeSim'
 import { DEFAULT_CONFIG as BTREE } from '@/core/modules/btree/config'
@@ -14,14 +15,14 @@ import { applyScenario } from './applyScenario'
 describe('applyScenario', () => {
   it('reset istenmişse önce reset, sonra komutları sırayla uygular', () => {
     const calls: string[] = []
-    const scenario: Scenario<string> = { id: 'x', label: 'x', description: '', reset: true, commands: ['a', 'b'] }
+    const scenario: Scenario<string> = { id: 'x', label: m('scen.lb.balanced.label'), description: m('scen.lb.balanced.desc'), reset: true, commands: ['a', 'b'] }
     applyScenario({ dispatch: (c) => calls.push(c) }, scenario, () => calls.push('reset'))
     expect(calls).toEqual(['reset', 'a', 'b'])
   })
 
   it('reset istenmemişse sıfırlamaz', () => {
     const calls: string[] = []
-    const scenario: Scenario<string> = { id: 'x', label: 'x', description: '', reset: false, commands: ['a'] }
+    const scenario: Scenario<string> = { id: 'x', label: m('scen.lb.balanced.label'), description: m('scen.lb.balanced.desc'), reset: false, commands: ['a'] }
     applyScenario({ dispatch: (c) => calls.push(c) }, scenario, () => calls.push('reset'))
     expect(calls).toEqual(['a'])
   })

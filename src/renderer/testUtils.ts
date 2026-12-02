@@ -1,3 +1,4 @@
+import { createTranslator } from '@/i18n'
 import type { SceneTheme } from './SceneRenderer'
 
 /** Çizici testleri için sabit tema. */
@@ -23,3 +24,6 @@ export function fakeContext() {
   }) as unknown as CanvasRenderingContext2D
   return { ctx, calls }
 }
+
+/** Çizici testlerinde Türkçe çeviri. */
+export const testT = createTranslator('tr')

@@ -131,7 +131,7 @@ describe('BTreeSim', () => {
     const snap = sim.getSnapshot()
     expect(snap.tree).toBeNull()
     expect(snap.stats).toEqual({ keys: 0, nodes: 0, height: 0 })
-    expect(snap.message).toContain('boş')
+    expect(snap.message.key).toBe('bt.msg.empty')
   })
 
   it('setOrder ağacı yeni dereceyle yeniden kurar', () => {

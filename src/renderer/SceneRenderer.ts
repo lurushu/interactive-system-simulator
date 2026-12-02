@@ -1,3 +1,4 @@
+import { createTranslator, type Lang, type Translate } from '@/i18n'
 import { Camera, type Insets, type Rect } from './Camera'
 import { FrameStats } from './FrameStats'
 import { gridLayout } from './grid'
@@ -20,6 +21,8 @@ export interface SceneView {
   width: number
   height: number
   theme: SceneTheme
+  /** Seçili dile çeviri: canvas içi yazılar bununla yazılır. */
+  t: Translate
 }
 
 /**
@@ -38,6 +41,8 @@ export interface SceneDrawer<TSnapshot> {
 }
 
 export interface SceneRendererOptions {
+  /** Başlangıç dili (yoksa Türkçe). Sonradan `setLang` ile değişir. */
+  lang?: Lang
   /** FPS ve çizim süresini köşede gösterir. */
   showStats?: boolean
 }
@@ -85,6 +90,7 @@ export class SceneRenderer {
   private readonly theme = readTheme()
   private readonly observer: ResizeObserver
   private readonly showStats: boolean
+  private t: Translate
   private lastSnapshot: unknown = null
   private dragging: { id: number; x: number; y: number } | null = null
   private autoFit = true
@@ -97,6 +103,7 @@ export class SceneRenderer {
     this.ctx = ctx
     this.drawer = drawer
     this.showStats = options.showStats ?? false
+    this.t = createTranslator(options.lang ?? 'tr')
     this.resize()
     // Boyut değişince canvas silinir; son durumu yeniden çiz (simülasyon duraklatılmış olsa da).
     this.observer = new ResizeObserver(() => {
@@ -136,6 +143,12 @@ export class SceneRenderer {
     this.redraw()
   }
 
+  /** Dil değişince canvas yazılarını anında yeniler (simülasyon duraklatılmış olsa da). */
+  setLang(lang: Lang): void {
+    this.t = createTranslator(lang)
+    this.redraw()
+  }
+
   setGridVisible(visible: boolean): void {
     this.gridVisible = visible
     this.redraw()
@@ -167,7 +180,7 @@ export class SceneRenderer {
     const dpr = window.devicePixelRatio || 1
     const { width, height } = this.canvas.getBoundingClientRect()
     const { ctx } = this
-    const view = { width, height, theme: this.theme }
+    const view = { width, height, theme: this.theme, t: this.t }
 
     if (this.autoFit) {
       // Çizici sınır bildirmezse (veya sahne boşsa) tüm sahne varsayılır.
@@ -207,7 +220,7 @@ export class SceneRenderer {
     ctx.fillStyle = theme.muted
     ctx.textAlign = 'right'
     ctx.textBaseline = 'middle'
-    ctx.fillText(`${stats.fps.toFixed(0)} fps · çizim ${stats.renderMs.toFixed(2)} ms`, width - 12, 14)
+    ctx.fillText(this.t('scene.stats', { fps: stats.fps.toFixed(0), ms: stats.renderMs.toFixed(2) }), width - 12, 14)
   }
 
   private drawCameraHint(width: number, height: number): void {
@@ -216,7 +229,7 @@ export class SceneRenderer {
     ctx.fillStyle = theme.muted
     ctx.textAlign = 'right'
     ctx.textBaseline = 'middle'
-    ctx.fillText(`${Math.round(this.camera.zoom * 100)}% · çift tıkla: sığdır`, width - TOOLBAR_RESERVED_WIDTH, height - 14)
+    ctx.fillText(this.t('scene.cameraHint', { zoom: Math.round(this.camera.zoom * 100) }), width - TOOLBAR_RESERVED_WIDTH, height - 14)
   }
 
   // ── kamera etkileşimi ──────────────────────────────────────────

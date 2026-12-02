@@ -1,3 +1,4 @@
+import { m } from '@/i18n/messages'
 import { DEFAULT_CONFIG } from '@/core/modules/cache/config'
 import { CacheSim } from '@/core/modules/cache/CacheSim'
 import { CACHE_SCENARIOS } from '@/core/modules/cache/scenarios'
@@ -10,7 +11,7 @@ import type { ModuleView } from './types'
 export const cacheView: ModuleView<CacheSnapshot, CacheCommand> = {
   id: 'cache',
   label: 'Cache (LRU / LFU)',
-  description: 'Cache-aside akışında hit/miss, LRU ve LFU tahliye stratejilerinin hit oranı ve gecikmeye etkisini karşılaştırın.',
+  description: m('cache.description'),
   createSimulation: () => new CacheSim(DEFAULT_CONFIG),
   drawer: cacheDrawer,
   renderSettings: (sim) => <CacheSettings sim={sim} />,
