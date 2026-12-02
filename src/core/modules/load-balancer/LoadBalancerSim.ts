@@ -1,7 +1,9 @@
+import { EpisodeTracker } from '@/core/engine/episodes'
 import { Rng } from '@/core/engine/Rng'
 import type { Simulation } from '@/core/engine/Simulation'
+import { SimEvents } from '@/core/engine/SimEvents'
 import { RateWindow, SampleWindow } from '@/core/engine/stats'
-import type { Metric } from '@/core/engine/types'
+import type { LogEvent, Metric } from '@/core/engine/types'
 import { MAX_RPS } from './config'
 import { Server } from './Server'
 import { createStrategy, type Strategy, type StrategyId } from './strategies'
@@ -16,6 +18,9 @@ const DROP_DISPLAY_TIME = 0.4
 const THROUGHPUT_WINDOW = 2
 const DROP_WINDOW = 5
 const LATENCY_SAMPLES = 200
+/** Bu kadar süre reddedilen istek gelmezse "reddetme durdu" denir. */
+const DROP_EPISODE_QUIET = 1
+const NO_SERVER = '*'
 
 interface PacketState {
   id: number
@@ -33,6 +38,8 @@ export class LoadBalancerSim implements Simulation<LoadBalancerSnapshot, LoadBal
   private readonly config: LoadBalancerConfig
   private readonly servers: Server[]
   private readonly serverById = new Map<string, Server>()
+  private readonly events = new SimEvents()
+  private readonly dropEpisodes = new EpisodeTracker(DROP_EPISODE_QUIET)
 
   // Kullanıcı ayarları: reset() bunları korur.
   private rps: number
@@ -71,6 +78,13 @@ export class LoadBalancerSim implements Simulation<LoadBalancerSnapshot, LoadBal
     this.packets = this.packets.filter(
       (p) => p.status === 'moving' || (p.status === 'dropped' && p.ttl > 0),
     )
+    for (const { key, count } of this.dropEpisodes.expire(this.time)) {
+      this.events.emit(this.time, 'info', `${this.dropSubject(key)}: reddetme durdu (${count} istek)`)
+    }
+  }
+
+  onEvent(listener: (event: LogEvent) => void): () => void {
+    return this.events.on(listener)
   }
 
   /** Paketleri, kuyrukları ve istatistikleri sıfırlar. RPS, strateji, ağırlık ve sağlık ayarları korunur. */
@@ -87,6 +101,7 @@ export class LoadBalancerSim implements Simulation<LoadBalancerSnapshot, LoadBal
     this.recentCompletions.reset()
     this.recentDrops.reset()
     this.latencies.reset()
+    this.dropEpisodes.reset()
     this.strategy = createStrategy(this.strategy.id)
     for (const s of this.servers) s.resetState()
     this.scheduleNextArrival()
@@ -97,18 +112,26 @@ export class LoadBalancerSim implements Simulation<LoadBalancerSnapshot, LoadBal
       case 'setRps':
         this.rps = this.validRps(command.value)
         this.scheduleNextArrival()
+        this.events.emit(this.time, 'info', `Trafik ${this.rps} istek/sn olarak ayarlandı`)
         break
       case 'setStrategy':
         this.strategy = createStrategy(command.strategy)
+        this.events.emit(this.time, 'info', `Strateji: ${this.strategy.label}`)
         break
-      case 'setServerHealthy':
-        this.getServer(command.serverId).healthy = command.healthy
+      case 'setServerHealthy': {
+        const server = this.getServer(command.serverId)
+        if (server.healthy === command.healthy) break
+        server.healthy = command.healthy
+        if (command.healthy) this.events.emit(this.time, 'success', `${server.label} yeniden sağlıklı`)
+        else this.events.emit(this.time, 'error', `${server.label} çöktü, trafik diğer sunuculara yönlendiriliyor`)
         break
+      }
       case 'setServerWeight':
         if (!(command.weight > 0) || !Number.isFinite(command.weight)) {
           throw new RangeError(`Geçersiz ağırlık: ${command.weight}`)
         }
         this.getServer(command.serverId).weight = command.weight
+        this.events.emit(this.time, 'info', `${this.getServer(command.serverId).label} ağırlığı ${command.weight}`)
         break
     }
   }
@@ -237,6 +260,14 @@ export class LoadBalancerSim implements Simulation<LoadBalancerSnapshot, LoadBal
     p.ttl = DROP_DISPLAY_TIME
     this.dropped++
     this.recentDrops.record(this.time)
+    const key = p.serverId ?? NO_SERVER
+    if (this.dropEpisodes.hit(key, this.time)) {
+      this.events.emit(this.time, 'warning', `${this.dropSubject(key)}: istekler reddedilmeye başladı`)
+    }
+  }
+
+  private dropSubject(key: string): string {
+    return key === NO_SERVER ? 'Sağlıklı sunucu yok' : this.getServer(key).label
   }
 
   private tickServers(dt: number): void {

@@ -1,6 +1,7 @@
 import { Rng } from '@/core/engine/Rng'
+import { SimEvents } from '@/core/engine/SimEvents'
 import type { Simulation } from '@/core/engine/Simulation'
-import type { Metric } from '@/core/engine/types'
+import type { LogEvent, LogSeverity, Metric } from '@/core/engine/types'
 import { BTree } from './BTree'
 import {
   MAX_KEY,
@@ -10,7 +11,18 @@ import {
   MIN_ORDER,
   RANDOM_KEY_MAX,
 } from './config'
-import type { BTreeCommand, BTreeConfig, BTreeSnapshot, NodeSnapshot, Trace } from './types'
+import type { BTreeCommand, BTreeConfig, BTreeSnapshot, NodeSnapshot, StepKind, Trace } from './types'
+
+/** İzdeki hangi adım türleri olay günlüğüne düşer (ziyaret adımları düşmez: çok gürültülü). */
+const LOGGED_KINDS: Partial<Record<StepKind, { severity: LogSeverity; text: string }>> = {
+  split: { severity: 'warning', text: 'Düğüm bölündü' },
+  merge: { severity: 'warning', text: 'Düğümler birleştirildi' },
+  'borrow-left': { severity: 'info', text: 'Sol kardeşten anahtar ödünç alındı' },
+  'borrow-right': { severity: 'info', text: 'Sağ kardeşten anahtar ödünç alındı' },
+  'shrink-root': { severity: 'warning', text: 'Kök küçüldü, ağaç bir seviye alçaldı' },
+  'not-found': { severity: 'error', text: 'Anahtar bulunamadı' },
+  exists: { severity: 'error', text: 'Anahtar zaten var' },
+}
 
 function treeStats(root: NodeSnapshot | null): BTreeSnapshot['stats'] {
   if (!root) return { keys: 0, nodes: 0, height: 0 }
@@ -34,6 +46,8 @@ function treeStats(root: NodeSnapshot | null): BTreeSnapshot['stats'] {
  */
 export class BTreeSim implements Simulation<BTreeSnapshot, BTreeCommand> {
   private readonly config: BTreeConfig
+  private readonly events = new SimEvents()
+  private time = 0
 
   // Kullanıcı ayarları: reset() bunları korur.
   private order: number
@@ -55,7 +69,12 @@ export class BTreeSim implements Simulation<BTreeSnapshot, BTreeCommand> {
     this.reset()
   }
 
+  onEvent(listener: (event: LogEvent) => void): () => void {
+    return this.events.on(listener)
+  }
+
   tick(dt: number): void {
+    this.time += dt
     if (!this.playing || !this.trace) return
     const last = this.trace.frames.length - 1
     this.accumulator += dt
@@ -71,6 +90,7 @@ export class BTreeSim implements Simulation<BTreeSnapshot, BTreeCommand> {
 
   /** Ağacı örnek anahtarlara döndürür ve izi siler. Derece ve otomatik oynatma ayarı korunur. */
   reset(): void {
+    this.time = 0
     this.rng = new Rng(this.config.seed)
     this.tree = this.createTree()
     this.clearTrace()
@@ -184,6 +204,17 @@ export class BTreeSim implements Simulation<BTreeSnapshot, BTreeCommand> {
     this.frameIndex = 0
     this.accumulator = 0
     this.playing = this.autoPlay && trace.frames.length > 1
+    this.logTrace(trace)
+  }
+
+  /** İşlemin özetini günlüğe yazar: işlem başlığı + yapısal değişiklikler (bölme, birleştirme...). */
+  private logTrace(trace: Trace): void {
+    const name = { insert: 'Ekleme', delete: 'Silme', search: 'Arama' }[trace.operation]
+    this.events.emit(this.time, 'info', `${name}: ${trace.key}`)
+    for (const frame of trace.frames) {
+      const logged = LOGGED_KINDS[frame.kind]
+      if (logged) this.events.emit(this.time, logged.severity, `${logged.text} (${trace.key})`)
+    }
   }
 
   private seek(index: number): void {

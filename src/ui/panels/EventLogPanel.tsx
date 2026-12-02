@@ -1,0 +1,37 @@
+import type { LogSeverity } from '@/core/engine/types'
+import { useEventLogStore, type LogEntry } from '@/state/eventLogStore'
+import { formatLogTime } from './formatLogTime'
+
+const SEVERITY_STYLE: Record<LogSeverity, { dot: string; text: string }> = {
+  info: { dot: 'bg-slate-500', text: 'text-slate-300' },
+  success: { dot: 'bg-emerald-400', text: 'text-emerald-300' },
+  warning: { dot: 'bg-amber-400', text: 'text-amber-300' },
+  error: { dot: 'bg-rose-400', text: 'text-rose-300' },
+}
+
+export function EventLogList({ entries }: { entries: readonly LogEntry[] }) {
+  if (entries.length === 0) {
+    return <p className="text-xs text-slate-500">Henüz olay yok. Bir ayarı değiştirin veya senaryo seçin.</p>
+  }
+  // En yeni olay üstte.
+  const newestFirst = [...entries].reverse()
+  return (
+    <ul aria-label="Olay günlüğü" className="flex max-h-56 flex-col gap-1 overflow-y-auto pr-1">
+      {newestFirst.map((e) => {
+        const style = SEVERITY_STYLE[e.severity]
+        return (
+          <li key={e.id} className="flex items-start gap-2 text-xs leading-snug">
+            <span aria-hidden className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${style.dot}`} />
+            <span className="shrink-0 font-mono text-slate-500">{formatLogTime(e.time)}</span>
+            <span className={style.text}>{e.message}</span>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
+export function EventLogPanel() {
+  const entries = useEventLogStore((s) => s.entries)
+  return <EventLogList entries={entries} />
+}

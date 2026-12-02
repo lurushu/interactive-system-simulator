@@ -34,6 +34,7 @@ export class SimulationRunner {
   private readonly sim: Steppable
   private readonly scheduler: FrameScheduler
   private readonly frameListeners = new Set<() => void>()
+  private readonly resetListeners = new Set<() => void>()
   private frameId: number | null = null
   private lastTime = 0
 
@@ -81,7 +82,14 @@ export class SimulationRunner {
     this.sim.reset()
     this.clock.reset()
     this.stepper.reset()
+    this.resetListeners.forEach((l) => l())
     this.emitFrame()
+  }
+
+  /** Runner sıfırlandığında çağrılır (ör. olay günlüğünü temizlemek için). */
+  onReset(listener: () => void): () => void {
+    this.resetListeners.add(listener)
+    return () => this.resetListeners.delete(listener)
   }
 
   /** Her karede (tick'lerden sonra) çağrılır. Aboneliği iptal eden fonksiyonu döner. */

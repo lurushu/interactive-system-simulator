@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import type { Simulation } from '@/core/engine/Simulation'
+import type { ScenarioInfo } from '@/core/engine/scenarios'
 import type { SceneDrawer } from '@/renderer/SceneRenderer'
 
 /** Menüde görünen her modülün ortak bilgisi. */
@@ -17,6 +18,10 @@ export interface ModuleView<TSnapshot, TCommand> extends ModuleInfo {
   renderSettings(sim: Simulation<TSnapshot, TCommand>): ReactNode
   /** Modüle özgü klavye kısayolu (ör. ←/→). Tuş işlendiyse true dönmelidir. */
   handleKey?(key: string, sim: Simulation<TSnapshot, TCommand>): boolean
+  /** Hazır senaryolar (butonlar için özet). Uygulamak için `applyScenario`. */
+  scenarios?: readonly ScenarioInfo[]
+  /** `reset`: runner'ın simülasyon + sanal saati sıfırlayan fonksiyonu. */
+  applyScenario?(id: string, sim: Simulation<TSnapshot, TCommand>, reset: () => void): void
 }
 
 /**

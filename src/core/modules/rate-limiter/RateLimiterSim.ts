@@ -1,7 +1,9 @@
+import { EpisodeTracker } from '@/core/engine/episodes'
 import { Rng } from '@/core/engine/Rng'
+import { SimEvents } from '@/core/engine/SimEvents'
 import type { Simulation } from '@/core/engine/Simulation'
 import { RateWindow } from '@/core/engine/stats'
-import type { Metric } from '@/core/engine/types'
+import type { LogEvent, Metric } from '@/core/engine/types'
 import { createLimiter, type AlgorithmId, type RateLimiter } from './algorithms'
 import { MAX_BURST_COUNT, MAX_RPS } from './config'
 import type { PacketSnapshot, RateLimiterCommand, RateLimiterConfig, RateLimiterSnapshot } from './types'
@@ -11,6 +13,9 @@ const DROP_DISPLAY_TIME = 0.4
 /** `sendBurst` isteklerinin üretilme hızı (istek/sn): "aynı anda" ama üst üste binmeden. */
 const BURST_SPAWN_RATE = 200
 const RATE_WINDOW = 2
+/** Bu kadar süre red gelmezse "reddetme durdu" denir. */
+const REJECT_EPISODE_QUIET = 1
+const REJECT_KEY = 'reject'
 
 interface PacketState {
   id: number
@@ -22,6 +27,8 @@ interface PacketState {
 
 export class RateLimiterSim implements Simulation<RateLimiterSnapshot, RateLimiterCommand> {
   private readonly config: RateLimiterConfig
+  private readonly events = new SimEvents()
+  private readonly rejectEpisodes = new EpisodeTracker(REJECT_EPISODE_QUIET)
 
   // Kullanıcı ayarları: reset() bunları korur.
   private rps: number
@@ -69,6 +76,13 @@ export class RateLimiterSim implements Simulation<RateLimiterSnapshot, RateLimit
     this.packets = this.packets.filter(
       (p) => p.status === 'moving' || p.status === 'queued' || (p.status === 'dropped' && p.ttl > 0),
     )
+    for (const { count } of this.rejectEpisodes.expire(this.time)) {
+      this.events.emit(this.time, 'info', `Reddetme durdu (${count} istek)`)
+    }
+  }
+
+  onEvent(listener: (event: LogEvent) => void): () => void {
+    return this.events.on(listener)
   }
 
   /** Paketleri, sınırlayıcıyı ve istatistikleri sıfırlar. Trafik hızı, algoritma, rate ve burst korunur. */
@@ -83,6 +97,7 @@ export class RateLimiterSim implements Simulation<RateLimiterSnapshot, RateLimit
     this.sentWindow.reset()
     this.passedWindow.reset()
     this.rejectedWindow.reset()
+    this.rejectEpisodes.reset()
     this.limiter = createLimiter(this.algorithm, { rate: this.rate, burst: this.burst })
     this.scheduleNextArrival()
   }
@@ -92,24 +107,29 @@ export class RateLimiterSim implements Simulation<RateLimiterSnapshot, RateLimit
       case 'setRps':
         this.rps = this.validRps(command.value)
         this.scheduleNextArrival()
+        this.events.emit(this.time, 'info', `Trafik ${this.rps} istek/sn olarak ayarlandı`)
         break
       case 'setAlgorithm':
         this.algorithm = command.algorithm
         this.replaceLimiter()
+        this.events.emit(this.time, 'info', `Algoritma: ${this.limiter.label}`)
         break
       case 'setRate':
         this.rate = this.validRate(command.value)
         this.replaceLimiter()
+        this.events.emit(this.time, 'info', `Hız sınırı ${this.rate} istek/sn`)
         break
       case 'setBurst':
         this.burst = this.validBurst(command.value)
         this.replaceLimiter()
+        this.events.emit(this.time, 'info', `Burst kapasitesi ${this.burst}`)
         break
       case 'sendBurst':
         if (!Number.isInteger(command.count) || command.count < 1) {
           throw new RangeError(`Geçersiz istek sayısı: ${command.count}`)
         }
         this.burstRemaining += Math.min(command.count, MAX_BURST_COUNT)
+        this.events.emit(this.time, 'warning', `${Math.min(command.count, MAX_BURST_COUNT)} istekli ani yük (burst) gönderildi`)
         break
     }
   }
@@ -243,5 +263,8 @@ export class RateLimiterSim implements Simulation<RateLimiterSnapshot, RateLimit
     p.ttl = DROP_DISPLAY_TIME
     this.rejected++
     this.rejectedWindow.record(this.time)
+    if (this.rejectEpisodes.hit(REJECT_KEY, this.time)) {
+      this.events.emit(this.time, 'warning', 'İstekler reddedilmeye başladı')
+    }
   }
 }
