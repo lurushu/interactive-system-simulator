@@ -1,4 +1,4 @@
-import type { Metric } from './types'
+import type { LogEvent, Metric } from './types'
 
 /**
  * Her modülün (Load Balancer, Rate Limiter, B-Tree...) uyduğu ortak sözleşme.
@@ -18,4 +18,6 @@ export interface Simulation<TSnapshot, TCommand> {
   getMetrics(): Metric[]
   /** UI komutu. Durum doğrudan değil, yalnızca buradan değiştirilir. */
   dispatch(command: TCommand): void
+  /** Kritik olayları (olay günlüğü için) dinler. Aboneliği iptal eden fonksiyonu döner. */
+  onEvent(listener: (event: LogEvent) => void): () => void
 }
