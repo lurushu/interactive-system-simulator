@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_CONFIG } from '@/core/modules/consistent-hashing/config'
 import { ConsistentHashingSim } from '@/core/modules/consistent-hashing/ConsistentHashingSim'
-import { fakeContext, testTheme } from '../testUtils'
+import { fakeContext, testTheme, testT } from '../testUtils'
 import { consistentHashingDrawer } from './consistentHashingDrawer'
 
-const view = { width: 900, height: 600, theme: testTheme }
+const view = { width: 900, height: 600, theme: testTheme, t: testT }
 
 describe('consistentHashingDrawer', () => {
   it('çemberi, düğümleri ve anahtarları çizer', () => {

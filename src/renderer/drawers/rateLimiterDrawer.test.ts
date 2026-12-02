@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { ALGORITHM_IDS } from '@/core/modules/rate-limiter/algorithms'
 import { DEFAULT_CONFIG } from '@/core/modules/rate-limiter/config'
 import { RateLimiterSim } from '@/core/modules/rate-limiter/RateLimiterSim'
-import { fakeContext, testTheme } from '../testUtils'
+import { fakeContext, testTheme, testT } from '../testUtils'
 import { rateLimiterDrawer } from './rateLimiterDrawer'
 
-const view = { width: 900, height: 500, theme: testTheme }
+const view = { width: 900, height: 500, theme: testTheme, t: testT }
 
 describe('rateLimiterDrawer', () => {
   it.each(ALGORITHM_IDS)('%s: yoğun trafikte hata vermeden çizer', (algorithm) => {

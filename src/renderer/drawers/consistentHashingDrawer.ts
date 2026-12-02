@@ -113,7 +113,7 @@ export const consistentHashingDrawer: SceneDrawer<ConsistentHashingSnapshot> = {
       const y = top + i * 22 + 11
       ctx.fillStyle = serverColor(s.colorIndex)
       ctx.fillRect(CENTER.x - 56, y - 6, 12, 12)
-      drawLabel(ctx, `${s.label}: ${s.keyCount} anahtar`, CENTER.x - 38, y, theme.text, 'left', 13)
+      drawLabel(ctx, view.t('ch.draw.serverKeys', { server: s.label, count: s.keyCount }), CENTER.x - 38, y, theme.text, 'left', 13)
     })
   },
 
@@ -122,15 +122,15 @@ export const consistentHashingDrawer: SceneDrawer<ConsistentHashingSnapshot> = {
   },
 
   drawOverlay(ctx, snapshot, view) {
-    const { theme, height } = view
-    drawLabel(ctx, snapshot.lastChange, 24, 26, theme.text, 'left', 15)
+    const { theme, height, t } = view
+    drawLabel(ctx, t(snapshot.lastChange), 24, 26, theme.text, 'left', 15)
     const { lastMoved, lastNaiveMoved, balance } = snapshot.stats
     const compare =
-      lastNaiveMoved > 0 ? ` · aynı değişiklikte Mod-N ${lastNaiveMoved} taşırdı` : ''
-    drawLabel(ctx, `Denge ${balance.toFixed(0)}% · son değişimde ${lastMoved} anahtar taşındı${compare}`, 24, 50, theme.muted, 'left', 12)
+      lastNaiveMoved > 0 ? t('ch.draw.naive', { naive: lastNaiveMoved }) : ''
+    drawLabel(ctx, t('ch.draw.summary', { balance: balance.toFixed(0), moved: lastMoved }) + compare, 24, 50, theme.muted, 'left', 12)
     drawLabel(
       ctx,
-      'Kare: sanal düğüm · Nokta: anahtar (rengi sahibi sunucu) · Anahtar saat yönünde ilk düğüme gider',
+      t('ch.draw.legend'),
       24,
       height - 14,
       theme.muted,

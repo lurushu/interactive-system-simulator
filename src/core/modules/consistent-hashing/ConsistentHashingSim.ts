@@ -1,3 +1,4 @@
+import { m, type Msg } from '@/i18n/messages'
 import { SimEvents } from '@/core/engine/SimEvents'
 import type { Simulation } from '@/core/engine/Simulation'
 import type { LogEvent, Metric } from '@/core/engine/types'
@@ -42,7 +43,7 @@ export class ConsistentHashingSim implements Simulation<ConsistentHashingSnapsho
   private lastMoved = 0
   private lastNaiveMoved = 0
   private totalMoved = 0
-  private lastChange = 'Anahtarlar, saat yönünde ilk sanal düğümün sunucusuna atanır.'
+  private lastChange: Msg = m('ch.change.initial')
 
   constructor(config: ConsistentHashingConfig) {
     this.ring = new HashRing(config.virtualNodes)
@@ -74,7 +75,7 @@ export class ConsistentHashingSim implements Simulation<ConsistentHashingSnapsho
   reset(): void {
     this.time = 0
     this.lastMoved = this.lastNaiveMoved = this.totalMoved = 0
-    this.lastChange = 'Anahtarlar, saat yönünde ilk sanal düğümün sunucusuna atanır.'
+    this.lastChange = m('ch.change.initial')
     for (const key of this.keys) {
       key.movedFromId = null
       key.migratedFor = null
@@ -129,11 +130,11 @@ export class ConsistentHashingSim implements Simulation<ConsistentHashingSnapsho
   getMetrics(): Metric[] {
     const snapshot = this.getSnapshot()
     const metrics: Metric[] = [
-      { key: 'balance', label: 'Dağılım dengesi', value: snapshot.stats.balance, unit: '%' },
-      { key: 'lastMoved', label: 'Son değişimde taşınan', value: snapshot.stats.lastMoved, unit: 'anahtar' },
-      { key: 'naiveMoved', label: 'Mod-N ile taşınacaktı', value: snapshot.stats.lastNaiveMoved, unit: 'anahtar' },
+      { key: 'balance', label: m('metric.ch.balance'), value: snapshot.stats.balance, unit: m('unit.percent') },
+      { key: 'lastMoved', label: m('metric.ch.lastMoved'), value: snapshot.stats.lastMoved, unit: m('unit.keys') },
+      { key: 'naiveMoved', label: m('metric.ch.naiveMoved'), value: snapshot.stats.lastNaiveMoved, unit: m('unit.keys') },
     ]
-    for (const s of snapshot.servers) metrics.push({ key: `keys-${s.id}`, label: `${s.label} anahtarı`, value: s.keyCount })
+    for (const s of snapshot.servers) metrics.push({ key: `keys-${s.id}`, label: m('metric.ch.serverKeys', { server: s.label }), value: s.keyCount })
     return metrics
   }
 
@@ -152,8 +153,8 @@ export class ConsistentHashingSim implements Simulation<ConsistentHashingSnapsho
     const before = this.snapshotOwners()
     const idsBefore = this.serverIds()
     const server = this.createServer()
-    const moved = this.applyChange(before, idsBefore, `${server.label} eklendi`)
-    this.events.emit(this.time, 'success', `${server.label} eklendi: ${moved} anahtar ona taşındı (Mod-N ile ${this.lastNaiveMoved} taşınırdı)`)
+    const moved = this.applyChange(before, idsBefore, (n, total) => m('ch.change.added', { server: server.label, moved: n, total }))
+    this.events.emit(this.time, 'success', m('ch.log.added', { server: server.label, moved, naive: this.lastNaiveMoved }))
   }
 
   private removeServer(serverId: string): void {
@@ -164,8 +165,8 @@ export class ConsistentHashingSim implements Simulation<ConsistentHashingSnapsho
     const idsBefore = this.serverIds()
     this.ring.removeServer(serverId)
     this.servers = this.servers.filter((s) => s.id !== serverId)
-    const moved = this.applyChange(before, idsBefore, `${server.label} çıkarıldı`)
-    this.events.emit(this.time, 'error', `${server.label} çıkarıldı: ${moved} anahtar komşu sunuculara geçti (Mod-N ile ${this.lastNaiveMoved} taşınırdı)`)
+    const moved = this.applyChange(before, idsBefore, (n, total) => m('ch.change.removed', { server: server.label, moved: n, total }))
+    this.events.emit(this.time, 'error', m('ch.log.removed', { server: server.label, moved, naive: this.lastNaiveMoved }))
   }
 
   private setVirtualNodes(count: number): void {
@@ -175,8 +176,8 @@ export class ConsistentHashingSim implements Simulation<ConsistentHashingSnapsho
     if (count === this.ring.virtualNodeCount) return
     const before = this.snapshotOwners()
     this.ring.setVirtualNodes(count)
-    const moved = this.applyChange(before, this.serverIds(), `Sanal düğüm sayısı ${count}`)
-    this.events.emit(this.time, 'info', `Sunucu başına ${count} sanal düğüm: ${moved} anahtar yer değiştirdi`)
+    const moved = this.applyChange(before, this.serverIds(), (n, total) => m('ch.change.vnodes', { count, moved: n, total }))
+    this.events.emit(this.time, 'info', m('ch.log.vnodes', { count, moved }))
   }
 
   private snapshotOwners(): Map<number, string | null> {
@@ -191,7 +192,7 @@ export class ConsistentHashingSim implements Simulation<ConsistentHashingSnapsho
    * Atamaları yeniler; el değiştiren anahtarları animasyona alır ve sayısını döner.
    * `idsBefore`: değişiklikten önceki sunucu listesi (Mod-N karşılaştırması için).
    */
-  private applyChange(before: Map<number, string | null>, idsBefore: string[], description: string): number {
+  private applyChange(before: Map<number, string | null>, idsBefore: string[], describe: (moved: number, total: number) => Msg): number {
     this.assignAll()
     let moved = 0
     let naiveMoved = 0
@@ -210,7 +211,7 @@ export class ConsistentHashingSim implements Simulation<ConsistentHashingSnapsho
     this.lastMoved = moved
     this.lastNaiveMoved = naiveMoved
     this.totalMoved += moved
-    this.lastChange = `${description}: ${moved} / ${this.keys.length} anahtar taşındı`
+    this.lastChange = describe(moved, this.keys.length)
     return moved
   }
 

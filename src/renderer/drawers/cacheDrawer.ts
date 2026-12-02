@@ -74,7 +74,7 @@ export const cacheDrawer: SceneDrawer<CacheSnapshot> = {
     ctx.arc(CLIENT.x, CLIENT.y, CLIENT_RADIUS, 0, Math.PI * 2)
     ctx.fill()
     ctx.stroke()
-    drawLabel(ctx, 'İstemci', CLIENT.x, CLIENT.y, theme.text, 'center', 11)
+    drawLabel(ctx, view.t('cache.draw.client'), CLIENT.x, CLIENT.y, theme.text, 'center', 11)
 
     // Önbellek paneli.
     ctx.fillStyle = theme.surface
@@ -83,8 +83,8 @@ export const cacheDrawer: SceneDrawer<CacheSnapshot> = {
     ctx.roundRect(CACHE.x, CACHE.y, CACHE.w, CACHE.h, 10)
     ctx.fill()
     ctx.stroke()
-    drawLabel(ctx, `Önbellek · ${snapshot.policyLabel}`, CACHE.x + 14, CACHE.y + 18, theme.text, 'left', 13)
-    drawLabel(ctx, `${snapshot.slots.length} / ${snapshot.capacity} slot`, CACHE.x + CACHE.w - 14, CACHE.y + 18, theme.muted, 'right', 12)
+    drawLabel(ctx, view.t('cache.draw.panel', { policy: snapshot.policyLabel }), CACHE.x + 14, CACHE.y + 18, theme.text, 'left', 13)
+    drawLabel(ctx, view.t('cache.draw.slots', { used: snapshot.slots.length, cap: snapshot.capacity }), CACHE.x + CACHE.w - 14, CACHE.y + 18, theme.muted, 'right', 12)
 
     const grid = slotGrid(snapshot.capacity)
     for (let i = 0; i < snapshot.capacity; i++) {
@@ -114,7 +114,7 @@ export const cacheDrawer: SceneDrawer<CacheSnapshot> = {
       drawLabel(ctx, `×${slot.count}`, x + SLOT / 2, y + SLOT - 11, theme.muted, 'center', 11)
       drawLabel(ctx, `#${slot.rank + 1}`, x + 4, y + 9, slot.rank === 0 ? theme.drop : theme.muted, 'left', 10)
     }
-    drawLabel(ctx, 'Sıra: #1 = bir sonraki kurban · ×N = erişim sayısı', CACHE.x + CACHE.w / 2, CACHE.y + CACHE.h - 14, theme.muted, 'center', 11)
+    drawLabel(ctx, view.t('cache.draw.order'), CACHE.x + CACHE.w / 2, CACHE.y + CACHE.h - 14, theme.muted, 'center', 11)
 
     // Atılan anahtarlar panelin üstünde yukarı süzülüp solar.
     snapshot.evicted.forEach((e, i) => {
@@ -131,9 +131,9 @@ export const cacheDrawer: SceneDrawer<CacheSnapshot> = {
     ctx.roundRect(DB.x, DB.y, DB.w, DB.h, 10)
     ctx.fill()
     ctx.stroke()
-    drawLabel(ctx, 'Veritabanı', DB.x + DB.w / 2, DB.y + 18, theme.text, 'center', 13)
+    drawLabel(ctx, view.t('cache.draw.db'), DB.x + DB.w / 2, DB.y + 18, theme.text, 'center', 13)
     const busy = snapshot.packets.filter((p) => p.leg === 'atDb').length
-    drawLabel(ctx, busy > 0 ? `${busy} sorgu` : 'boşta', DB.x + DB.w / 2, DB.y + DB.h - 14, busy > 0 ? theme.queued : theme.muted, 'center', 11)
+    drawLabel(ctx, busy > 0 ? view.t('cache.draw.queries', { count: busy }) : view.t('cache.draw.idle'), DB.x + DB.w / 2, DB.y + DB.h - 14, busy > 0 ? theme.queued : theme.muted, 'center', 11)
 
     // Paketler en üstte.
     for (const p of snapshot.packets) {
@@ -160,13 +160,13 @@ export const cacheDrawer: SceneDrawer<CacheSnapshot> = {
   },
 
   drawOverlay(ctx, snapshot, view) {
-    const { theme, height } = view
+    const { theme, height, t } = view
     const { hits, misses, evictions } = snapshot.totals
-    drawLabel(ctx, `Cache-Aside · ${snapshot.policyLabel}`, 24, 26, theme.text, 'left', 15)
-    drawLabel(ctx, `Hit ${hits} · Miss ${misses} · Tahliye ${evictions}`, 24, 50, theme.muted, 'left', 12)
+    drawLabel(ctx, t('cache.draw.title', { policy: snapshot.policyLabel }), 24, 26, theme.text, 'left', 15)
+    drawLabel(ctx, t('cache.draw.stats', { hits, misses, evictions }), 24, 50, theme.muted, 'left', 12)
     drawLabel(
       ctx,
-      'Yeşil: hit (önbellekten hızlı dönüş) · Turuncu: miss (veritabanına gider, önbelleğe yazılır) · Kırmızı çerçeve: sıradaki kurban',
+      t('cache.draw.legend'),
       24,
       height - 14,
       theme.muted,

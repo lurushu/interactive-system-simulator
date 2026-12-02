@@ -1,3 +1,4 @@
+import { m } from '@/i18n/messages'
 import { DEFAULT_CONFIG } from '@/core/modules/rate-limiter/config'
 import { RateLimiterSim } from '@/core/modules/rate-limiter/RateLimiterSim'
 import type { RateLimiterCommand, RateLimiterSnapshot } from '@/core/modules/rate-limiter/types'
@@ -10,7 +11,7 @@ import { scenarioSupport } from './scenarioSupport'
 export const rateLimiterView: ModuleView<RateLimiterSnapshot, RateLimiterCommand> = {
   id: 'rate-limiter',
   label: 'Rate Limiter',
-  description: 'Token Bucket, Leaky Bucket, Fixed ve Sliding Window sınırlayıcılarını karşılaştırın.',
+  description: m('rl.description'),
   createSimulation: () => new RateLimiterSim(DEFAULT_CONFIG),
   drawer: rateLimiterDrawer,
   renderSettings: (sim) => <RateLimiterSettings sim={sim} />,

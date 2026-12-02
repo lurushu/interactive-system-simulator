@@ -1,3 +1,4 @@
+import { m, type Msg } from '@/i18n/messages'
 import type { NodeSnapshot, StepKind, Trace, TraceFrame, TraceOperation } from './types'
 
 class BTreeNode {
@@ -36,10 +37,10 @@ function lowerBound(keys: number[], key: number): number {
 
 const fmt = (node: BTreeNode): string => `[${node.keys.join(' ')}]`
 
-const START_MESSAGE: Record<TraceOperation, (key: number) => string> = {
-  insert: (key) => `${key} ekleniyor`,
-  delete: (key) => `${key} siliniyor`,
-  search: (key) => `${key} aranıyor`,
+const START_MESSAGE: Record<TraceOperation, (key: number) => Msg> = {
+  insert: (key) => m('bt.step.start.insert', { key }),
+  delete: (key) => m('bt.step.start.delete', { key }),
+  search: (key) => m('bt.step.start.search', { key }),
 }
 
 /**
@@ -129,9 +130,9 @@ export class BTree {
 
     for (;;) {
       i = lowerBound(node.keys, key)
-      if (node.keys.length > 0) this.rec('visit', `${fmt(node)} düğümü inceleniyor`, [node], [key])
+      if (node.keys.length > 0) this.rec('visit', m('bt.step.visit', { node: fmt(node) }), [node], [key])
       if (node.keys[i] === key) {
-        return this.finish('insert', key, 'exists', `${key} zaten var, eklenmedi`, [node], [key])
+        return this.finish('insert', key, 'exists', m('bt.step.exists', { key }), [node], [key])
       }
       if (node.isLeaf) break
       path.push({ node, index: i })
@@ -139,11 +140,11 @@ export class BTree {
     }
 
     node.keys.splice(i, 0, key)
-    this.rec('insert', `${key}, yaprak ${fmt(node)} düğümüne eklendi`, [node], [key])
+    this.rec('insert', m('bt.step.insertLeaf', { key, node: fmt(node) }), [node], [key])
 
     while (node.keys.length > this.maxKeys) {
       const before = fmt(node)
-      this.rec('overflow', `${before} taştı: ${node.keys.length} anahtar > en fazla ${this.maxKeys}`, [node])
+      this.rec('overflow', m('bt.step.overflow', { node: before, count: node.keys.length, max: this.maxKeys }), [node])
 
       const mid = Math.floor(node.keys.length / 2)
       const median = node.keys[mid]
@@ -155,18 +156,18 @@ export class BTree {
       if (!parentEntry) {
         const newRoot = this.newNode([median], [node, right])
         this.root = newRoot
-        this.rec('split', `Kök bölündü: ${median} yeni kök oldu (ağaç 1 seviye büyüdü)`, [newRoot, node, right], [median])
+        this.rec('split', m('bt.step.splitRoot', { median }), [newRoot, node, right], [median])
         node = newRoot
       } else {
         const { node: parent, index } = parentEntry
         parent.keys.splice(index, 0, median)
         parent.children.splice(index + 1, 0, right)
-        this.rec('split', `${before} bölündü: ortanca ${median} üst düğüme çıktı`, [parent, node, right], [median])
+        this.rec('split', m('bt.step.split', { node: before, median }), [parent, node, right], [median])
         node = parent
       }
     }
 
-    return this.finish('insert', key, 'done', `${key} eklendi`)
+    return this.finish('insert', key, 'done', m('bt.step.inserted', { key }))
   }
 
   delete(key: number, record = true): Trace {
@@ -177,23 +178,23 @@ export class BTree {
 
     for (;;) {
       if (node.keys.length === 0) {
-        return this.finish('delete', key, 'not-found', `Ağaç boş, ${key} silinemez`)
+        return this.finish('delete', key, 'not-found', m('bt.step.deleteEmpty', { key }))
       }
-      this.rec('visit', `${fmt(node)} düğümü inceleniyor`, [node], [key])
+      this.rec('visit', m('bt.step.visit', { node: fmt(node) }), [node], [key])
       idx = lowerBound(node.keys, key)
       if (node.keys[idx] === key) break
       if (node.isLeaf) {
-        return this.finish('delete', key, 'not-found', `${key} ağaçta yok, silinecek bir şey yok`, [node], [key])
+        return this.finish('delete', key, 'not-found', m('bt.step.deleteMissing', { key }), [node], [key])
       }
       path.push({ node, index: idx })
       node = node.children[idx]
     }
-    this.rec('found', `${key}, ${fmt(node)} düğümünde bulundu`, [node], [key])
+    this.rec('found', m('bt.step.foundIn', { key, node: fmt(node) }), [node], [key])
 
     let leaf = node
     if (node.isLeaf) {
       leaf.keys.splice(idx, 1)
-      this.rec('remove', `${key} yapraktan silindi`, [leaf])
+      this.rec('remove', m('bt.step.removedFromLeaf', { key }), [leaf])
     } else {
       // İç düğümden doğrudan silinemez: öncülü (soldaki alt ağacın en büyüğü) onun yerine geçer.
       path.push({ node, index: idx })
@@ -205,25 +206,25 @@ export class BTree {
       const predecessor = leaf.keys[leaf.keys.length - 1]
       node.keys[idx] = predecessor
       leaf.keys.pop()
-      this.rec('replace', `${key} iç düğümde: yerine öncülü ${predecessor} geçti, yapraktan kaldırıldı`, [node, leaf], [predecessor])
+      this.rec('replace', m('bt.step.replaced', { key, predecessor }), [node, leaf], [predecessor])
     }
 
     this.rebalance(leaf, path)
-    return this.finish('delete', key, 'done', `${key} silindi`)
+    return this.finish('delete', key, 'done', m('bt.step.deleted', { key }))
   }
 
   search(key: number): Trace {
     this.begin('search', key, true)
     let node = this.root
     for (;;) {
-      if (node.keys.length === 0) return this.finish('search', key, 'not-found', 'Ağaç boş')
-      this.rec('visit', `${fmt(node)} düğümü inceleniyor`, [node], [key])
+      if (node.keys.length === 0) return this.finish('search', key, 'not-found', m('bt.step.searchEmpty'))
+      this.rec('visit', m('bt.step.visit', { node: fmt(node) }), [node], [key])
       const i = lowerBound(node.keys, key)
       if (node.keys[i] === key) {
-        return this.finish('search', key, 'found', `${key} bulundu: ${fmt(node)} düğümünde`, [node], [key])
+        return this.finish('search', key, 'found', m('bt.step.searchFound', { key, node: fmt(node) }), [node], [key])
       }
       if (node.isLeaf) {
-        return this.finish('search', key, 'not-found', `${key} bulunamadı: yaprağa ulaşıldı`, [node], [key])
+        return this.finish('search', key, 'not-found', m('bt.step.searchMissing', { key }), [node], [key])
       }
       node = node.children[i]
     }
@@ -237,7 +238,7 @@ export class BTree {
 
     while (path.length > 0 && node.keys.length < this.minKeys) {
       const { node: parent, index } = path.pop()!
-      this.rec('underflow', `${fmt(node)} yetersiz: ${node.keys.length} anahtar < en az ${this.minKeys}`, [node])
+      this.rec('underflow', m('bt.step.underflow', { node: fmt(node), count: node.keys.length, min: this.minKeys }), [node])
 
       const left: BTreeNode | undefined = parent.children[index - 1]
       const right: BTreeNode | undefined = parent.children[index + 1]
@@ -247,7 +248,7 @@ export class BTree {
         node.keys.unshift(separator)
         parent.keys[index - 1] = left.keys.pop()!
         if (!left.isLeaf) node.children.unshift(left.children.pop()!)
-        this.rec('borrow-left', `Sol kardeşten ödünç: ${parent.keys[index - 1]} yukarı çıktı, ${separator} aşağı indi`, [parent, left, node])
+        this.rec('borrow-left', m('bt.step.borrowLeft', { up: parent.keys[index - 1], down: separator }), [parent, left, node])
         return
       }
 
@@ -256,7 +257,7 @@ export class BTree {
         node.keys.push(separator)
         parent.keys[index] = right.keys.shift()!
         if (!right.isLeaf) node.children.push(right.children.shift()!)
-        this.rec('borrow-right', `Sağ kardeşten ödünç: ${parent.keys[index]} yukarı çıktı, ${separator} aşağı indi`, [parent, right, node])
+        this.rec('borrow-right', m('bt.step.borrowRight', { up: parent.keys[index], down: separator }), [parent, right, node])
         return
       }
 
@@ -266,7 +267,7 @@ export class BTree {
         left.children.push(...node.children)
         parent.keys.splice(index - 1, 1)
         parent.children.splice(index, 1)
-        this.rec('merge', `Sol kardeşle birleşti: ayırıcı ${separator} aşağı indi`, [parent, left], [separator])
+        this.rec('merge', m('bt.step.mergeLeft', { separator }), [parent, left], [separator])
       } else {
         // left yoksa index = 0 ve right mutlaka vardır (kök dışındaki düğümün en az bir kardeşi olur).
         const sibling = right!
@@ -275,14 +276,14 @@ export class BTree {
         node.children.push(...sibling.children)
         parent.keys.splice(index, 1)
         parent.children.splice(index + 1, 1)
-        this.rec('merge', `Sağ kardeşle birleşti: ayırıcı ${separator} aşağı indi`, [parent, node], [separator])
+        this.rec('merge', m('bt.step.mergeRight', { separator }), [parent, node], [separator])
       }
       node = parent
     }
 
     if (this.root.keys.length === 0 && this.root.children.length > 0) {
       this.root = this.root.children[0]
-      this.rec('shrink-root', 'Kök boşaldı: tek çocuğu yeni kök oldu (ağaç 1 seviye küçüldü)', [this.root])
+      this.rec('shrink-root', m('bt.step.shrinkRoot'), [this.root])
     }
   }
 
@@ -301,7 +302,7 @@ export class BTree {
     this.rec('start', START_MESSAGE[operation](key), [], [key])
   }
 
-  private rec(kind: StepKind, message: string, nodes: BTreeNode[] = [], keys: number[] = []): void {
+  private rec(kind: StepKind, message: Msg, nodes: BTreeNode[] = [], keys: number[] = []): void {
     this.frames?.push({
       kind,
       message,
@@ -315,7 +316,7 @@ export class BTree {
     operation: TraceOperation,
     key: number,
     kind: StepKind,
-    message: string,
+    message: Msg,
     nodes: BTreeNode[] = [],
     keys: number[] = [],
   ): Trace {

@@ -5,12 +5,12 @@ import { DEFAULT_CONFIG as LB } from '@/core/modules/load-balancer/config'
 import { LoadBalancerSim } from '@/core/modules/load-balancer/LoadBalancerSim'
 import { DEFAULT_CONFIG as RL } from '@/core/modules/rate-limiter/config'
 import { RateLimiterSim } from '@/core/modules/rate-limiter/RateLimiterSim'
-import { fakeContext, testTheme } from '../testUtils'
+import { fakeContext, testTheme, testT } from '../testUtils'
 import { btreeDrawer } from './btreeDrawer'
 import { loadBalancerDrawer } from './loadBalancerDrawer'
 import { rateLimiterDrawer } from './rateLimiterDrawer'
 
-const view = { width: 900, height: 500, theme: testTheme }
+const view = { width: 900, height: 500, theme: testTheme, t: testT }
 
 // Kamera yalnızca `draw` katmanını etkiler; sabit bilgi `drawOverlay`'dedir ve metin çizmelidir.
 describe('drawOverlay', () => {

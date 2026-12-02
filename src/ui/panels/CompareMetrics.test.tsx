@@ -1,5 +1,6 @@
 import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
+import { m } from '@/i18n/messages'
 import { CompareMetricsTable } from './CompareMetrics'
 
 describe('CompareMetricsTable', () => {
@@ -8,8 +9,8 @@ describe('CompareMetricsTable', () => {
       <CompareMetricsTable
         nameA="Token Bucket"
         nameB="Leaky Bucket"
-        a={[{ key: 'passed', label: 'Geçen', value: 10.04, unit: 'istek/sn' }, { key: 'rejectPct', label: 'Red oranı', value: 33.3, unit: '%' }]}
-        b={[{ key: 'passed', label: 'Geçen', value: 9.5, unit: 'istek/sn' }, { key: 'rejectPct', label: 'Red oranı', value: 12, unit: '%' }]}
+        a={[{ key: 'passed', label: m('metric.rl.passed'), value: 10.04, unit: m('unit.rps') }, { key: 'rejectPct', label: m('metric.rl.rejectPct'), value: 33.3, unit: m('unit.percent') }]}
+        b={[{ key: 'passed', label: m('metric.rl.passed'), value: 9.5, unit: m('unit.rps') }, { key: 'rejectPct', label: m('metric.rl.rejectPct'), value: 12, unit: m('unit.percent') }]}
       />,
     )
     expect(html).toContain('Geçen')
@@ -21,7 +22,7 @@ describe('CompareMetricsTable', () => {
 
   it('B tarafında karşılığı olmayan metrik için tire gösterir', () => {
     const html = renderToString(
-      <CompareMetricsTable nameA="A" nameB="B" a={[{ key: 'queueDepth', label: 'Kuyrukta bekleyen', value: 4 }]} b={[]} />,
+      <CompareMetricsTable nameA="A" nameB="B" a={[{ key: 'queueDepth', label: m('metric.rl.queueDepth'), value: 4 }]} b={[]} />,
     )
     expect(html).toContain('–')
   })

@@ -1,3 +1,4 @@
+import { m } from '@/i18n/messages'
 import { DEFAULT_CONFIG } from '@/core/modules/load-balancer/config'
 import { LoadBalancerSim } from '@/core/modules/load-balancer/LoadBalancerSim'
 import type { LoadBalancerCommand, LoadBalancerSnapshot } from '@/core/modules/load-balancer/types'
@@ -10,7 +11,7 @@ import { scenarioSupport } from './scenarioSupport'
 export const loadBalancerView: ModuleView<LoadBalancerSnapshot, LoadBalancerCommand> = {
   id: 'load-balancer',
   label: 'Load Balancer',
-  description: 'İstekleri sunuculara dağıtma stratejilerini karşılaştırın.',
+  description: m('lb.description'),
   createSimulation: () => new LoadBalancerSim(DEFAULT_CONFIG),
   drawer: loadBalancerDrawer,
   renderSettings: (sim) => <LoadBalancerSettings sim={sim} />,

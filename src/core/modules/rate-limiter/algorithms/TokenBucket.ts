@@ -1,3 +1,4 @@
+import { m } from '@/i18n/messages'
 import { ALGORITHM_LABELS, type Decision, type LimiterParams, type LimiterState, type RateLimiter } from './Algorithm'
 
 /** Kova `rate` jeton/sn hızıyla dolar (en fazla `burst`). Her istek bir jeton harcar. Ani yükü tolere eder. */
@@ -28,7 +29,7 @@ export class TokenBucket implements RateLimiter {
   }
 
   getState(now: number): LimiterState {
-    return { level: this.tokensAt(now), capacity: this.capacity, label: 'Jeton', meaning: 'available', windowProgress: null }
+    return { level: this.tokensAt(now), capacity: this.capacity, label: m('rl.state.tokens'), meaning: 'available', windowProgress: null }
   }
 
   private tokensAt(now: number): number {

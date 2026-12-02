@@ -1,3 +1,4 @@
+import { m } from '@/i18n/messages'
 import { DEFAULT_CONFIG } from '@/core/modules/consistent-hashing/config'
 import { ConsistentHashingSim } from '@/core/modules/consistent-hashing/ConsistentHashingSim'
 import { CONSISTENT_HASHING_SCENARIOS } from '@/core/modules/consistent-hashing/scenarios'
@@ -10,7 +11,7 @@ import type { ModuleView } from './types'
 export const consistentHashingView: ModuleView<ConsistentHashingSnapshot, ConsistentHashingCommand> = {
   id: 'consistent-hashing',
   label: 'Consistent Hashing',
-  description: 'Sunucu eklenip çıkarılınca yalnızca komşu anahtarların taşındığını, sanal düğümlerin dengeyi artırdığını izleyin.',
+  description: m('ch.description'),
   createSimulation: () => new ConsistentHashingSim(DEFAULT_CONFIG),
   drawer: consistentHashingDrawer,
   renderSettings: (sim) => <ConsistentHashingSettings sim={sim} />,

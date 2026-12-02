@@ -1,11 +1,12 @@
 import type { Scenario } from '@/core/engine/scenarios'
+import { m } from '@/i18n/messages'
 import type { RateLimiterCommand } from './types'
 
 export const RATE_LIMITER_SCENARIOS: Scenario<RateLimiterCommand>[] = [
   {
     id: 'steady',
-    label: 'Sabit trafik',
-    description: 'Gelen hız izin verilen hızın altında: neredeyse hiç red yok.',
+    label: m('scen.rl.steady.label'),
+    description: m('scen.rl.steady.desc'),
     reset: true,
     commands: [
       { type: 'setAlgorithm', algorithm: 'token-bucket' },
@@ -16,8 +17,8 @@ export const RATE_LIMITER_SCENARIOS: Scenario<RateLimiterCommand>[] = [
   },
   {
     id: 'burst-token',
-    label: 'Ani yük: Token Bucket',
-    description: '60 istekli ani yük: depodaki token kadarı geçer, kalanı reddedilir.',
+    label: m('scen.rl.burst-token.label'),
+    description: m('scen.rl.burst-token.desc'),
     reset: true,
     commands: [
       { type: 'setAlgorithm', algorithm: 'token-bucket' },
@@ -29,8 +30,8 @@ export const RATE_LIMITER_SCENARIOS: Scenario<RateLimiterCommand>[] = [
   },
   {
     id: 'burst-leaky',
-    label: 'Ani yük: Leaky Bucket',
-    description: 'Aynı ani yük: istekler kuyrukta bekler ve sabit hızla sızar, sunucu düzgün trafik görür.',
+    label: m('scen.rl.burst-leaky.label'),
+    description: m('scen.rl.burst-leaky.desc'),
     reset: true,
     commands: [
       { type: 'setAlgorithm', algorithm: 'leaky-bucket' },
@@ -42,8 +43,8 @@ export const RATE_LIMITER_SCENARIOS: Scenario<RateLimiterCommand>[] = [
   },
   {
     id: 'window-edge',
-    label: 'Pencere kenarı',
-    description: 'Fixed Window, 25 istek/sn: pencere sınırında sayaç sıfırlanınca kısa patlamalar geçer.',
+    label: m('scen.rl.window-edge.label'),
+    description: m('scen.rl.window-edge.desc'),
     reset: true,
     commands: [
       { type: 'setAlgorithm', algorithm: 'fixed-window' },
@@ -54,8 +55,8 @@ export const RATE_LIMITER_SCENARIOS: Scenario<RateLimiterCommand>[] = [
   },
   {
     id: 'ddos',
-    label: 'Saldırı (DDoS)',
-    description: '300 istek/sn: sunucu korunur, geçen hız izin verilen hızda kalır.',
+    label: m('scen.rl.ddos.label'),
+    description: m('scen.rl.ddos.desc'),
     reset: true,
     commands: [
       { type: 'setAlgorithm', algorithm: 'sliding-window' },

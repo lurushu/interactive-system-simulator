@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import type { Simulation } from '@/core/engine/Simulation'
 import type { ModuleRuntime } from '@/modules/useModuleRuntime'
 import { BUTTON_ZOOM_FACTOR, SceneRenderer } from '@/renderer/SceneRenderer'
+import { useAppStore } from '@/state/appStore'
+import { useLang } from '../hooks/useLang'
 import { SceneToolbar } from './SceneToolbar'
 
 /** `?perf` ile açılınca köşede FPS ve çizim süresi görünür (tarayıcıda performansı ölçmek için). */
@@ -21,7 +23,7 @@ export function StageCanvas({ runtime, sim: simProp }: { runtime: ModuleRuntime 
     const canvas = canvasRef.current
     if (!canvas || !runtime || !sim) return
 
-    const renderer = new SceneRenderer(canvas, runtime.drawer, { showStats: SHOW_STATS })
+    const renderer = new SceneRenderer(canvas, runtime.drawer, { showStats: SHOW_STATS, lang: useAppStore.getState().lang })
     rendererRef.current = renderer
     const render = () => renderer.render(sim.getSnapshot())
     render()
@@ -32,6 +34,12 @@ export function StageCanvas({ runtime, sim: simProp }: { runtime: ModuleRuntime 
       rendererRef.current = null
     }
   }, [runtime, sim])
+
+  // Dil değişince canvas yazıları anında yenilenir.
+  const lang = useLang()
+  useEffect(() => {
+    rendererRef.current?.setLang(lang)
+  }, [lang, runtime])
 
   // Renderer yeniden kurulunca (modül değişince) seçili ızgara durumu ona da uygulanır.
   useEffect(() => {

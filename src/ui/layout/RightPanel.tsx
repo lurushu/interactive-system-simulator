@@ -1,4 +1,5 @@
 import type { ModuleRuntime } from '@/modules/useModuleRuntime'
+import { useT } from '../hooks/useT'
 import { Button } from '../primitives/Button'
 import { ComparePanel } from '../panels/ComparePanel'
 import { ControlsPanel } from '../panels/ControlsPanel'
@@ -14,10 +15,11 @@ interface RightPanelProps {
 }
 
 export function RightPanel({ runtime, compare, onToggleCompare }: RightPanelProps) {
+  const t = useT()
   if (!runtime) {
     return (
       <aside className="bg-slate-900 p-4 text-sm text-slate-500">
-        Bu modül henüz hazır değil.
+        {t('panel.notReady')}
       </aside>
     )
   }
@@ -26,21 +28,19 @@ export function RightPanel({ runtime, compare, onToggleCompare }: RightPanelProp
 
   return (
     <aside className="flex flex-col overflow-y-auto bg-slate-900">
-      <Section title="Simülasyon">
+      <Section title={t('panel.simulation')}>
         <ControlsPanel runtime={runtime} />
       </Section>
       {view.compare && (
-        <Section title="Karşılaştırma">
+        <Section title={t('panel.compare')}>
           <Button active={compare} aria-pressed={compare} onClick={onToggleCompare} className="w-full">
-            {compare ? '✓ Karşılaştır: açık' : 'Karşılaştır (yan yana)'}
+            {compare ? t('panel.compareOn') : t('panel.compareOff')}
           </Button>
-          <p className="mt-2 text-xs text-slate-500">
-            Aynı trafik ve tek sanal saatle iki simülasyon çalışır; yalnızca seçilen algoritma farklıdır.
-          </p>
+          <p className="mt-2 text-xs text-slate-500">{t('panel.compareNote')}</p>
         </Section>
       )}
       {view.scenarios && view.applyScenario && (
-        <Section title="Hazır Senaryolar">
+        <Section title={t('panel.scenarios')}>
           <ScenarioButtons
             // Modül değişince seçili senaryo durumu sıfırlansın.
             key={view.id}
@@ -49,12 +49,12 @@ export function RightPanel({ runtime, compare, onToggleCompare }: RightPanelProp
           />
         </Section>
       )}
-      <Section title={simB ? 'Ayarlar (A + ortak trafik)' : 'Ayarlar'}>{view.renderSettings(runtime.sim)}</Section>
-      {simB && view.compare && <Section title="B tarafı">{view.compare.renderSideSettings(simB)}</Section>}
-      <Section title={simB ? 'Karşılaştırma Metrikleri' : 'Canlı Metrikler'}>
+      <Section title={simB ? t('panel.settingsShared') : t('panel.settings')}>{view.renderSettings(runtime.sim)}</Section>
+      {simB && view.compare && <Section title={t('panel.sideB')}>{view.compare.renderSideSettings(simB)}</Section>}
+      <Section title={simB ? t('panel.compareMetrics') : t('panel.metrics')}>
         {simB ? <ComparePanel runtime={runtime} /> : <MetricsPanel />}
       </Section>
-      <Section title="Olay Günlüğü">
+      <Section title={t('panel.log')}>
         <EventLogPanel />
       </Section>
     </aside>

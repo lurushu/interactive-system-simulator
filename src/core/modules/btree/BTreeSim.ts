@@ -1,6 +1,8 @@
+import { m, type Msg } from '@/i18n/messages'
 import { Rng } from '@/core/engine/Rng'
 import { SimEvents } from '@/core/engine/SimEvents'
 import type { Simulation } from '@/core/engine/Simulation'
+import type { MessageKey } from '@/i18n/dictionary'
 import type { LogEvent, LogSeverity, Metric } from '@/core/engine/types'
 import { BTree } from './BTree'
 import {
@@ -14,15 +16,19 @@ import {
 import type { BTreeCommand, BTreeConfig, BTreeSnapshot, NodeSnapshot, StepKind, Trace } from './types'
 
 /** İzdeki hangi adım türleri olay günlüğüne düşer (ziyaret adımları düşmez: çok gürültülü). */
-const LOGGED_KINDS: Partial<Record<StepKind, { severity: LogSeverity; text: string }>> = {
-  split: { severity: 'warning', text: 'Düğüm bölündü' },
-  merge: { severity: 'warning', text: 'Düğümler birleştirildi' },
-  'borrow-left': { severity: 'info', text: 'Sol kardeşten anahtar ödünç alındı' },
-  'borrow-right': { severity: 'info', text: 'Sağ kardeşten anahtar ödünç alındı' },
-  'shrink-root': { severity: 'warning', text: 'Kök küçüldü, ağaç bir seviye alçaldı' },
-  'not-found': { severity: 'error', text: 'Anahtar bulunamadı' },
-  exists: { severity: 'error', text: 'Anahtar zaten var' },
+const LOGGED_KINDS: Partial<Record<StepKind, { severity: LogSeverity; key: MessageKey }>> = {
+  split: { severity: 'warning', key: 'bt.log.split' },
+  merge: { severity: 'warning', key: 'bt.log.merge' },
+  'borrow-left': { severity: 'info', key: 'bt.log.borrowLeft' },
+  'borrow-right': { severity: 'info', key: 'bt.log.borrowRight' },
+  'shrink-root': { severity: 'warning', key: 'bt.log.shrinkRoot' },
+  'not-found': { severity: 'error', key: 'bt.log.notFound' },
+  exists: { severity: 'error', key: 'bt.log.exists' },
 }
+
+// Sabit nesneler: arayüz durumu periyodik okurken kimlik değişmesin (gereksiz yeniden çizim olmasın).
+const MSG_READY: Msg = m('bt.msg.ready')
+const MSG_EMPTY: Msg = m('bt.msg.empty')
 
 function treeStats(root: NodeSnapshot | null): BTreeSnapshot['stats'] {
   if (!root) return { keys: 0, nodes: 0, height: 0 }
@@ -150,7 +156,7 @@ export class BTreeSim implements Simulation<BTreeSnapshot, BTreeCommand> {
       tree,
       highlight: frame ? frame.highlight : { nodeIds: [], keys: [] },
       kind: frame ? frame.kind : 'idle',
-      message: frame ? frame.message : tree ? 'Hazır. Bir anahtar ekleyin, silin veya arayın.' : 'Ağaç boş. Bir anahtar ekleyin.',
+      message: frame ? frame.message : tree ? MSG_READY : MSG_EMPTY,
       operation: this.trace ? { type: this.trace.operation, key: this.trace.key } : null,
       frameIndex: this.frameIndex,
       frameCount: this.trace ? this.trace.frames.length : 0,
@@ -163,9 +169,9 @@ export class BTreeSim implements Simulation<BTreeSnapshot, BTreeCommand> {
   getMetrics(): Metric[] {
     const { stats } = this.getSnapshot()
     return [
-      { key: 'keys', label: 'Anahtar sayısı', value: stats.keys },
-      { key: 'nodes', label: 'Düğüm sayısı', value: stats.nodes },
-      { key: 'height', label: 'Yükseklik', value: stats.height, unit: 'seviye' },
+      { key: 'keys', label: m('metric.bt.keys'), value: stats.keys },
+      { key: 'nodes', label: m('metric.bt.nodes'), value: stats.nodes },
+      { key: 'height', label: m('metric.bt.height'), value: stats.height, unit: m('unit.levels') },
     ]
   }
 
@@ -209,11 +215,10 @@ export class BTreeSim implements Simulation<BTreeSnapshot, BTreeCommand> {
 
   /** İşlemin özetini günlüğe yazar: işlem başlığı + yapısal değişiklikler (bölme, birleştirme...). */
   private logTrace(trace: Trace): void {
-    const name = { insert: 'Ekleme', delete: 'Silme', search: 'Arama' }[trace.operation]
-    this.events.emit(this.time, 'info', `${name}: ${trace.key}`)
+    this.events.emit(this.time, 'info', m(`bt.log.op.${trace.operation}`, { key: trace.key }))
     for (const frame of trace.frames) {
       const logged = LOGGED_KINDS[frame.kind]
-      if (logged) this.events.emit(this.time, logged.severity, `${logged.text} (${trace.key})`)
+      if (logged) this.events.emit(this.time, logged.severity, m(logged.key, { key: trace.key }))
     }
   }
 

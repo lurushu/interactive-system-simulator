@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_CONFIG } from '@/core/modules/cache/config'
 import { CacheSim } from '@/core/modules/cache/CacheSim'
-import { fakeContext, testTheme } from '../testUtils'
+import { fakeContext, testTheme, testT } from '../testUtils'
 import { cacheDrawer } from './cacheDrawer'
 
-const view = { width: 900, height: 500, theme: testTheme }
+const view = { width: 900, height: 500, theme: testTheme, t: testT }
 
 function warmedSim(capacity = 6) {
   const sim = new CacheSim({ ...DEFAULT_CONFIG, capacity, rps: 0 })

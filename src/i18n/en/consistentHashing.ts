@@ -1,0 +1,26 @@
+import type { consistentHashing as tr } from '../tr/consistentHashing'
+
+export const consistentHashing: Record<keyof typeof tr, string> = {
+  'ch.change.initial': 'Each key is assigned to the server of the first virtual node clockwise.',
+  'ch.change.added': '{server} added: {moved} / {total} keys moved',
+  'ch.change.removed': '{server} removed: {moved} / {total} keys moved',
+  'ch.change.vnodes': 'Virtual nodes {count}: {moved} / {total} keys moved',
+  'ch.log.added': '{server} added: {moved} keys moved to it (mod-N would have moved {naive})',
+  'ch.log.removed': '{server} removed: {moved} keys moved to neighboring servers (mod-N would have moved {naive})',
+  'ch.log.vnodes': '{count} virtual nodes per server: {moved} keys changed owner',
+  'metric.ch.balance': 'Distribution balance',
+  'metric.ch.lastMoved': 'Moved in last change',
+  'metric.ch.naiveMoved': 'Mod-N would have moved',
+  'metric.ch.serverKeys': '{server} keys',
+  'ch.description': 'Watch only the neighboring keys move when servers join or leave, and virtual nodes improve the balance.',
+  'ch.draw.serverKeys': '{server}: {count} keys',
+  'ch.draw.summary': 'Balance {balance}% · {moved} keys moved in the last change',
+  'ch.draw.naive': ' · mod-N would have moved {naive} for the same change',
+  'ch.draw.legend': 'Square: virtual node · Dot: key (colored by owner server) · A key goes to the first node clockwise',
+  'ch.set.servers': 'Servers',
+  'ch.set.add': '+ Add server',
+  'ch.set.removeAria': 'Delete server {server}',
+  'ch.set.vnodes': 'Virtual nodes',
+  'ch.set.vnodesValue': '{count} per server',
+  'ch.set.vnodesNote': 'Each server is represented by several points on the ring, which spreads keys more evenly.',
+}

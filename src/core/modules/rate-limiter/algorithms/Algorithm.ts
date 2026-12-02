@@ -1,3 +1,4 @@
+import type { Msg } from '@/i18n/messages'
 export const ALGORITHM_IDS = ['token-bucket', 'leaky-bucket', 'fixed-window', 'sliding-window'] as const
 export type AlgorithmId = (typeof ALGORITHM_IDS)[number]
 
@@ -17,7 +18,7 @@ export interface LimiterState {
   level: number
   capacity: number
   /** Gösterge etiketi: "Jeton", "Kuyruk", "İstek". */
-  label: string
+  label: Msg
   /** available: dolu = iyi (jeton). used: dolu = kota bitiyor (kuyruk, pencere). */
   meaning: 'available' | 'used'
   /** Pencere tabanlı algoritmalarda mevcut pencerenin ilerlemesi (0..1); diğerlerinde null. */

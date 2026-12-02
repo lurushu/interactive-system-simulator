@@ -1,4 +1,5 @@
 import type { PacketSnapshot, RateLimiterSnapshot } from '@/core/modules/rate-limiter/types'
+import type { Translate } from '@/i18n'
 import type { Rect } from '../Camera'
 import type { SceneDrawer, SceneTheme } from '../SceneRenderer'
 import { drawLabel, drawLink, lerp, type Point } from './shared'
@@ -66,7 +67,7 @@ function drawBox(ctx: CanvasRenderingContext2D, center: Point, w: number, h: num
   ctx.stroke()
 }
 
-function drawLimiter(ctx: CanvasRenderingContext2D, s: RateLimiterSnapshot, l: Layout, theme: SceneTheme): void {
+function drawLimiter(ctx: CanvasRenderingContext2D, s: RateLimiterSnapshot, l: Layout, theme: SceneTheme, t: Translate): void {
   const { limiter: c, limiterW: w, limiterH: h } = l
   const left = c.x - w / 2
   const top = c.y - h / 2
@@ -82,7 +83,7 @@ function drawLimiter(ctx: CanvasRenderingContext2D, s: RateLimiterSnapshot, l: L
   ctx.fillRect(left + pad, top + 34, barW, 14)
   ctx.fillStyle = gaugeColor(state, theme)
   ctx.fillRect(left + pad, top + 34, barW * Math.min(Math.max(state.level / state.capacity, 0), 1), 14)
-  drawLabel(ctx, `${state.label}: ${Math.floor(state.level)} / ${state.capacity}`, c.x, top + 62, theme.text, 'center', 11)
+  drawLabel(ctx, `${t(state.label)}: ${Math.floor(state.level)} / ${state.capacity}`, c.x, top + 62, theme.text, 'center', 11)
 
   // Pencere ilerlemesi (yalnızca Fixed Window): pencere sınırına ne kadar kaldığı.
   if (state.windowProgress !== null) {
@@ -92,8 +93,8 @@ function drawLimiter(ctx: CanvasRenderingContext2D, s: RateLimiterSnapshot, l: L
     ctx.fillRect(left + pad, top + 74, barW * Math.min(state.windowProgress, 1), 4)
   }
 
-  drawLabel(ctx, `${s.rate}/sn · burst ${s.burst}`, c.x, top + 94, theme.muted, 'center', 11)
-  drawLabel(ctx, `geçen ${s.totals.passed} · red ${s.totals.rejected}`, c.x, top + 112, theme.muted, 'center', 11)
+  drawLabel(ctx, t('rl.draw.rateBurst', { rate: s.rate, burst: s.burst }), c.x, top + 94, theme.muted, 'center', 11)
+  drawLabel(ctx, t('rl.draw.passedRejected', { passed: s.totals.passed, rejected: s.totals.rejected }), c.x, top + 112, theme.muted, 'center', 11)
 }
 
 function drawQueue(ctx: CanvasRenderingContext2D, s: RateLimiterSnapshot, l: Layout, theme: SceneTheme): void {
@@ -145,15 +146,15 @@ export const rateLimiterDrawer: SceneDrawer<RateLimiterSnapshot> = {
     ctx.arc(l.client.x, l.client.y, CLIENT_RADIUS, 0, Math.PI * 2)
     ctx.fill()
     ctx.stroke()
-    drawLabel(ctx, 'İstemci', l.client.x, l.client.y + CLIENT_RADIUS + 14, theme.muted)
+    drawLabel(ctx, view.t('rl.draw.client'), l.client.x, l.client.y + CLIENT_RADIUS + 14, theme.muted)
 
-    drawLimiter(ctx, snapshot, l, theme)
+    drawLimiter(ctx, snapshot, l, theme, view.t)
     drawQueue(ctx, snapshot, l, theme)
 
     // Sunucu
     drawBox(ctx, l.server, l.serverW, l.serverH, theme.border, theme.surface)
     drawLabel(ctx, 'Backend', l.server.x, l.server.y - 12, theme.text)
-    drawLabel(ctx, `alınan ${snapshot.totals.delivered}`, l.server.x, l.server.y + 12, theme.muted, 'center', 11)
+    drawLabel(ctx, view.t('rl.draw.received', { count: snapshot.totals.delivered }), l.server.x, l.server.y + 12, theme.muted, 'center', 11)
 
     for (const p of snapshot.packets) drawPacket(ctx, p, l, theme)
   },
@@ -163,6 +164,6 @@ export const rateLimiterDrawer: SceneDrawer<RateLimiterSnapshot> = {
   },
 
   drawOverlay(ctx, _snapshot, view) {
-    drawLabel(ctx, 'Mavi: karar bekliyor · Yeşil: geçti · Halka: reddedildi · Turuncu: kuyrukta', 12, view.height - 14, view.theme.muted, 'left', 11)
+    drawLabel(ctx, view.t('rl.draw.legend'), 12, view.height - 14, view.theme.muted, 'left', 11)
   },
 }

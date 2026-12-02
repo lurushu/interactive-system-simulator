@@ -1,3 +1,4 @@
+import { m } from '@/i18n/messages'
 import { ALGORITHM_LABELS, type Decision, type LimiterParams, type LimiterState, type RateLimiter } from './Algorithm'
 
 /**
@@ -34,7 +35,7 @@ export class FixedWindow implements RateLimiter {
     return {
       level: this.count,
       capacity: this.limit,
-      label: 'İstek (pencere)',
+      label: m('rl.state.requests'),
       meaning: 'used',
       windowProgress: (now - this.windowStart) / this.windowSec,
     }

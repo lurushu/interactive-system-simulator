@@ -1,5 +1,6 @@
 import { EpisodeTracker } from '@/core/engine/episodes'
 import { Rng } from '@/core/engine/Rng'
+import { m } from '@/i18n/messages'
 import type { Simulation } from '@/core/engine/Simulation'
 import { SimEvents } from '@/core/engine/SimEvents'
 import { RateWindow, SampleWindow } from '@/core/engine/stats'
@@ -83,7 +84,7 @@ export class LoadBalancerSim implements Simulation<LoadBalancerSnapshot, LoadBal
       (p) => p.status === 'moving' || (p.status === 'dropped' && p.ttl > 0),
     )
     for (const { key, count } of this.dropEpisodes.expire(this.time)) {
-      this.events.emit(this.time, 'info', `${this.dropSubject(key)}: reddetme durdu (${count} istek)`)
+      this.events.emit(this.time, 'info', key === NO_SERVER ? m('lb.log.dropStopNone', { count }) : m('lb.log.dropStop', { server: this.getServer(key).label, count }))
     }
   }
 
@@ -117,18 +118,18 @@ export class LoadBalancerSim implements Simulation<LoadBalancerSnapshot, LoadBal
       case 'setRps':
         this.rps = this.validRps(command.value)
         this.scheduleNextArrival()
-        this.events.emit(this.time, 'info', `Trafik ${this.rps} istek/sn olarak ayarlandı`)
+        this.events.emit(this.time, 'info', m('lb.log.rps', { rps: this.rps }))
         break
       case 'setStrategy':
         this.strategy = createStrategy(command.strategy)
-        this.events.emit(this.time, 'info', `Strateji: ${this.strategy.label}`)
+        this.events.emit(this.time, 'info', m('lb.log.strategy', { name: this.strategy.label }))
         break
       case 'setServerHealthy': {
         const server = this.getServer(command.serverId)
         if (server.healthy === command.healthy) break
         server.healthy = command.healthy
-        if (command.healthy) this.events.emit(this.time, 'success', `${server.label} yeniden sağlıklı`)
-        else this.events.emit(this.time, 'error', `${server.label} çöktü, trafik diğer sunuculara yönlendiriliyor`)
+        if (command.healthy) this.events.emit(this.time, 'success', m('lb.log.recovered', { server: server.label }))
+        else this.events.emit(this.time, 'error', m('lb.log.crashed', { server: server.label }))
         break
       }
       case 'setServerWeight':
@@ -136,7 +137,7 @@ export class LoadBalancerSim implements Simulation<LoadBalancerSnapshot, LoadBal
           throw new RangeError(`Geçersiz ağırlık: ${command.weight}`)
         }
         this.getServer(command.serverId).weight = command.weight
-        this.events.emit(this.time, 'info', `${this.getServer(command.serverId).label} ağırlığı ${command.weight}`)
+        this.events.emit(this.time, 'info', m('lb.log.weight', { server: this.getServer(command.serverId).label, weight: command.weight }))
         break
     }
   }
@@ -176,11 +177,11 @@ export class LoadBalancerSim implements Simulation<LoadBalancerSnapshot, LoadBal
     const lost = this.recentDrops.count(this.time)
     const dropRate = done + lost === 0 ? 0 : (lost / (done + lost)) * 100
     return [
-      { key: 'throughput', label: 'Çıktı', value: this.completions.rate(this.time), unit: 'istek/sn' },
-      { key: 'latencyAvg', label: 'Ort. gecikme', value: this.latencies.mean() * 1000, unit: 'ms' },
-      { key: 'latencyP95', label: 'p95 gecikme', value: this.latencies.percentile(0.95) * 1000, unit: 'ms' },
-      { key: 'dropRate', label: 'Reddedilen', value: dropRate, unit: '%' },
-      { key: 'queueDepth', label: 'Kuyrukta bekleyen', value: this.servers.reduce((n, s) => n + s.queued, 0) },
+      { key: 'throughput', label: m('metric.lb.throughput'), value: this.completions.rate(this.time), unit: m('unit.rps') },
+      { key: 'latencyAvg', label: m('metric.latencyAvg'), value: this.latencies.mean() * 1000, unit: m('unit.ms') },
+      { key: 'latencyP95', label: m('metric.lb.latencyP95'), value: this.latencies.percentile(0.95) * 1000, unit: m('unit.ms') },
+      { key: 'dropRate', label: m('metric.lb.dropRate'), value: dropRate, unit: m('unit.percent') },
+      { key: 'queueDepth', label: m('metric.lb.queueDepth'), value: this.servers.reduce((n, s) => n + s.queued, 0) },
     ]
   }
 
@@ -267,13 +268,10 @@ export class LoadBalancerSim implements Simulation<LoadBalancerSnapshot, LoadBal
     this.recentDrops.record(this.time)
     const key = p.serverId ?? NO_SERVER
     if (this.dropEpisodes.hit(key, this.time)) {
-      this.events.emit(this.time, 'warning', `${this.dropSubject(key)}: istekler reddedilmeye başladı`)
+      this.events.emit(this.time, 'warning', key === NO_SERVER ? m('lb.log.dropStartNone') : m('lb.log.dropStart', { server: this.getServer(key).label }))
     }
   }
 
-  private dropSubject(key: string): string {
-    return key === NO_SERVER ? 'Sağlıklı sunucu yok' : this.getServer(key).label
-  }
 
   private tickServers(dt: number): void {
     for (const server of this.servers) {

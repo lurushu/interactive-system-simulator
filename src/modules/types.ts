@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import type { Msg } from '@/i18n/messages'
 import type { Simulation } from '@/core/engine/Simulation'
 import type { ScenarioInfo } from '@/core/engine/scenarios'
 import type { SceneDrawer } from '@/renderer/SceneRenderer'
@@ -7,7 +8,7 @@ import type { SceneDrawer } from '@/renderer/SceneRenderer'
 export interface ModuleInfo {
   id: string
   label: string
-  description: string
+  description: Msg
 }
 
 /** Karşılaştırma (split view) desteği olan modüllerin ek bilgisi. */

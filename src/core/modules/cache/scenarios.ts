@@ -1,11 +1,12 @@
 import type { Scenario } from '@/core/engine/scenarios'
+import { m } from '@/i18n/messages'
 import type { CacheCommand } from './types'
 
 export const CACHE_SCENARIOS: Scenario<CacheCommand>[] = [
   {
     id: 'hot-keys',
-    label: 'Sıcak anahtarlar',
-    description: 'Birkaç anahtar çok isteniyor: hit oranı yükselir, gecikme düşer.',
+    label: m('scen.cache.hot-keys.label'),
+    description: m('scen.cache.hot-keys.desc'),
     reset: true,
     commands: [
       { type: 'setPolicy', policy: 'lru' },
@@ -16,8 +17,8 @@ export const CACHE_SCENARIOS: Scenario<CacheCommand>[] = [
   },
   {
     id: 'uniform',
-    label: 'Düz trafik',
-    description: 'Her anahtar eşit olasılıklı: küçük önbellek işe yaramaz, hit oranı kapasite/anahtar sayısına yakın kalır.',
+    label: m('scen.cache.uniform.label'),
+    description: m('scen.cache.uniform.desc'),
     reset: true,
     commands: [
       { type: 'setPolicy', policy: 'lru' },
@@ -28,8 +29,8 @@ export const CACHE_SCENARIOS: Scenario<CacheCommand>[] = [
   },
   {
     id: 'lfu-hot',
-    label: 'LFU ile sıcak anahtarlar',
-    description: 'Aynı trafik, LFU: sık erişilen anahtarlar sayaçlarıyla korunur.',
+    label: m('scen.cache.lfu-hot.label'),
+    description: m('scen.cache.lfu-hot.desc'),
     reset: true,
     commands: [
       { type: 'setPolicy', policy: 'lfu' },
@@ -40,8 +41,8 @@ export const CACHE_SCENARIOS: Scenario<CacheCommand>[] = [
   },
   {
     id: 'small-cache',
-    label: 'Küçük önbellek',
-    description: '3 slot: sürekli tahliye, hit oranı düşük.',
+    label: m('scen.cache.small-cache.label'),
+    description: m('scen.cache.small-cache.desc'),
     reset: true,
     commands: [
       { type: 'setCapacity', value: 3 },
@@ -51,8 +52,8 @@ export const CACHE_SCENARIOS: Scenario<CacheCommand>[] = [
   },
   {
     id: 'big-cache',
-    label: 'Büyük önbellek',
-    description: '16 slot: sıcak küme tamamen sığar, hit oranı çok yüksek.',
+    label: m('scen.cache.big-cache.label'),
+    description: m('scen.cache.big-cache.desc'),
     reset: true,
     commands: [
       { type: 'setCapacity', value: 16 },

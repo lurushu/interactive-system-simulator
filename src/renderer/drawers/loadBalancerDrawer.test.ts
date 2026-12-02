@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_CONFIG } from '@/core/modules/load-balancer/config'
 import { LoadBalancerSim } from '@/core/modules/load-balancer/LoadBalancerSim'
-import { fakeContext, testTheme as theme } from '../testUtils'
+import { fakeContext, testTheme as theme, testT } from '../testUtils'
 import { loadBalancerDrawer } from './loadBalancerDrawer'
 
-const view = { width: 900, height: 500, theme }
+const view = { width: 900, height: 500, theme, t: testT }
 
 describe('loadBalancerDrawer', () => {
   it('çalışan bir simülasyonu hata vermeden çizer ve paketleri çizer', () => {

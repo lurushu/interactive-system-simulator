@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { ScenarioInfo } from '@/core/engine/scenarios'
+import { useT } from '../hooks/useT'
 import { Button } from '../primitives/Button'
 
 interface ScenarioButtonsProps {
@@ -9,6 +10,7 @@ interface ScenarioButtonsProps {
 
 /** Senaryo butonları; son seçilenin açıklaması altında görünür. */
 export function ScenarioButtons({ scenarios, onApply }: ScenarioButtonsProps) {
+  const t = useT()
   const [activeId, setActiveId] = useState<string | null>(null)
   const active = scenarios.find((s) => s.id === activeId)
   return (
@@ -17,18 +19,18 @@ export function ScenarioButtons({ scenarios, onApply }: ScenarioButtonsProps) {
         {scenarios.map((s) => (
           <Button
             key={s.id}
-            title={s.description}
+            title={t(s.description)}
             active={s.id === activeId}
             onClick={() => {
               setActiveId(s.id)
               onApply(s.id)
             }}
           >
-            {s.label}
+            {t(s.label)}
           </Button>
         ))}
       </div>
-      {active && <p className="text-xs leading-snug text-slate-400">{active.description}</p>}
+      {active && <p className="text-xs leading-snug text-slate-400">{t(active.description)}</p>}
     </div>
   )
 }

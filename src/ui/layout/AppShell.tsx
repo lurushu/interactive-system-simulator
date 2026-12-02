@@ -1,7 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { MODULES } from '@/modules/registry'
 import { isReady } from '@/modules/types'
 import { useModuleRuntime } from '@/modules/useModuleRuntime'
+import { useLang } from '../hooks/useLang'
+import { useT } from '../hooks/useT'
 import { useKeyboardShortcuts } from '../hooks/useKeyboardShortcuts'
 import { RightPanel } from './RightPanel'
 import { Sidebar } from './Sidebar'
@@ -21,6 +23,13 @@ export function AppShell() {
   const compare = compareRequested && !!ready?.compare
   const runtime = useModuleRuntime(ready, compare)
   useKeyboardShortcuts(runtime)
+  const t = useT()
+  const lang = useLang()
+  // Ekran okuyucular ve tarayıcı için sayfa dili ve sekme başlığı seçili dili izler.
+  useEffect(() => {
+    document.documentElement.lang = lang
+    document.title = t('app.title')
+  }, [lang, t])
 
   return (
     <div className="grid h-screen grid-cols-1 grid-rows-[auto_minmax(0,1fr)_minmax(0,42vh)] bg-slate-950 text-slate-200 lg:grid-cols-[15rem_1fr_20rem] lg:grid-rows-1">
@@ -42,8 +51,8 @@ export function AppShell() {
         )}
         {!runtime && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-center">
-            <p className="text-slate-300">{active.label} modülü yakında</p>
-            <p className="max-w-sm text-sm text-slate-500">{active.description}</p>
+            <p className="text-slate-300">{t('app.soon', { label: active.label })}</p>
+            <p className="max-w-sm text-sm text-slate-500">{t(active.description)}</p>
           </div>
         )}
       </main>

@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest'
+import { m } from '@/i18n/messages'
 import { HISTORY_LENGTH, useMetricsStore } from './metricsStore'
 
-const metric = (value: number) => [{ key: 'rps', label: 'RPS', value }]
+const metric = (value: number) => [{ key: 'rps', label: m('metric.latencyAvg'), value }]
 
 describe('metricsStore', () => {
   beforeEach(() => useMetricsStore.getState().clear())

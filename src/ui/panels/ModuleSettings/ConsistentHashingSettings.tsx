@@ -4,6 +4,7 @@ import { MAX_SERVERS, MAX_VIRTUAL_NODES, MIN_SERVERS, MIN_VIRTUAL_NODES } from '
 import type { ConsistentHashingCommand, ConsistentHashingSnapshot } from '@/core/modules/consistent-hashing/types'
 import { serverColor } from '@/renderer/drawers/consistentHashingDrawer'
 import { usePolledState } from '../../hooks/usePolledState'
+import { useT } from '../../hooks/useT'
 import { Button } from '../../primitives/Button'
 import { Slider } from '../../primitives/Slider'
 
@@ -11,6 +12,7 @@ type Sim = Simulation<ConsistentHashingSnapshot, ConsistentHashingCommand>
 
 /** Sunucu ekle/sil ve sanal düğüm sayısı. Sunucu listesi simülasyonda değiştiği için periyodik okunur. */
 export function ConsistentHashingSettings({ sim }: { sim: Sim }) {
+  const t = useT()
   const [virtualNodes, setVirtualNodes] = useState(() => sim.getSnapshot().virtualNodes)
   const { serverKey } = usePolledState(
     () => ({ serverKey: sim.getSnapshot().servers.map((s) => `${s.id}:${s.label}:${s.colorIndex}`).join('|') }),
@@ -25,13 +27,13 @@ export function ConsistentHashingSettings({ sim }: { sim: Sim }) {
     <div className="flex flex-col gap-4">
       <div>
         <div className="mb-2 flex items-center justify-between text-sm text-slate-300">
-          <span>Sunucular</span>
+          <span>{t('ch.set.servers')}</span>
           <Button
             className="px-2 py-1 text-xs"
             disabled={servers.length >= MAX_SERVERS}
             onClick={() => sim.dispatch({ type: 'addServer' })}
           >
-            + Sunucu ekle
+            {t('ch.set.add')}
           </Button>
         </div>
         <ul className="flex flex-col gap-2">
@@ -42,10 +44,10 @@ export function ConsistentHashingSettings({ sim }: { sim: Sim }) {
               <Button
                 className="px-2 py-1 text-xs"
                 disabled={servers.length <= MIN_SERVERS}
-                aria-label={`${s.label} sunucusunu sil`}
+                aria-label={t('ch.set.removeAria', { server: s.label })}
                 onClick={() => sim.dispatch({ type: 'removeServer', serverId: s.id })}
               >
-                Sil
+                {t('common.delete')}
               </Button>
             </li>
           ))}
@@ -53,18 +55,18 @@ export function ConsistentHashingSettings({ sim }: { sim: Sim }) {
       </div>
 
       <Slider
-        label="Sanal düğüm sayısı"
+        label={t('ch.set.vnodes')}
         value={virtualNodes}
         min={MIN_VIRTUAL_NODES}
         max={MAX_VIRTUAL_NODES}
-        valueText={`sunucu başına ${virtualNodes}`}
+        valueText={t('ch.set.vnodesValue', { count: virtualNodes })}
         onChange={(count) => {
           setVirtualNodes(count)
           sim.dispatch({ type: 'setVirtualNodes', count })
         }}
       />
       <p className="text-xs text-slate-500">
-        Her sunucu çemberde birden çok noktayla temsil edilir; bu, anahtarların daha dengeli dağılmasını sağlar.
+        {t('ch.set.vnodesNote')}
       </p>
     </div>
   )

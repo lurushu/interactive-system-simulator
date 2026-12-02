@@ -121,7 +121,7 @@ describe('trafik ve metrikler', () => {
     run(sim, 4)
     const fill = sim.getMetrics().find((m) => m.key === 'fill')!
     expect(fill.value).toBe(1)
-    expect(fill.unit).toContain('5')
+    expect(fill.unit).toEqual({ key: 'unit.slotsOf', params: { cap: 5 } })
   })
 })
 
@@ -169,8 +169,8 @@ describe('komutlar', () => {
     run(sim, 20)
     const evictions = sim.getSnapshot().totals.evictions
     expect(evictions).toBeGreaterThan(50)
-    expect(events.some((e) => e.message === 'Önbellek doldu')).toBe(true)
-    expect(events.some((e) => e.message.includes('tahliye başladı'))).toBe(true)
+    expect(events.some((e) => e.message.key === 'cache.log.full')).toBe(true)
+    expect(events.some((e) => e.message.key === 'cache.log.evictStart')).toBe(true)
     expect(events.length).toBeLessThan(evictions / 5)
   })
 })
