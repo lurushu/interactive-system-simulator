@@ -31,6 +31,24 @@ interface ServerRow {
  * Ayarlar simülasyona komutla gider. Reset ayarları koruduğundan, yerel durum
  * simülasyonla tutarlı kalır; başlangıç değerleri açılışta snapshot'tan okunur.
  */
+/** Yalnızca strateji seçici: karşılaştırma modunda her tarafın kendine özgü tek ayarı. */
+export function LoadBalancerStrategyPicker({ sim }: { sim: Sim }) {
+  const [strategy, setStrategy] = useState(() => sim.getSnapshot().strategy)
+  return (
+    <div>
+      <SegmentedControl
+        options={STRATEGY_OPTIONS}
+        value={strategy}
+        onChange={(value) => {
+          setStrategy(value)
+          sim.dispatch({ type: 'setStrategy', strategy: value })
+        }}
+      />
+      <p className="mt-2 text-xs text-slate-500">{STRATEGY_HINTS[strategy]}</p>
+    </div>
+  )
+}
+
 export function LoadBalancerSettings({ sim }: { sim: Sim }) {
   const [rps, setRps] = useState(() => sim.getSnapshot().rps)
   const [strategy, setStrategy] = useState(() => sim.getSnapshot().strategy)

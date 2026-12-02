@@ -23,6 +23,24 @@ type Sim = Simulation<RateLimiterSnapshot, RateLimiterCommand>
  * Ayarlar simülasyona komutla gider. Reset ayarları koruduğundan yerel durum
  * simülasyonla tutarlı kalır; başlangıç değerleri açılışta snapshot'tan okunur.
  */
+/** Yalnızca algoritma seçici: karşılaştırma modunda her tarafın kendine özgü tek ayarı. */
+export function RateLimiterAlgorithmPicker({ sim }: { sim: Sim }) {
+  const [algorithm, setAlgorithm] = useState(() => sim.getSnapshot().algorithm)
+  return (
+    <div>
+      <SegmentedControl
+        options={ALGORITHM_OPTIONS}
+        value={algorithm}
+        onChange={(value) => {
+          setAlgorithm(value)
+          sim.dispatch({ type: 'setAlgorithm', algorithm: value })
+        }}
+      />
+      <p className="mt-2 text-xs text-slate-500">{ALGORITHM_HINTS[algorithm]}</p>
+    </div>
+  )
+}
+
 export function RateLimiterSettings({ sim }: { sim: Sim }) {
   const [rps, setRps] = useState(() => sim.getSnapshot().rps)
   const [algorithm, setAlgorithm] = useState(() => sim.getSnapshot().algorithm)
