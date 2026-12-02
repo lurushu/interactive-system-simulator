@@ -55,7 +55,7 @@ export function BTreeSettings({ sim }: { sim: Sim }) {
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && run('insert')}
           aria-label={t('bt.set.keyAria')}
-          className="mb-2 w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-1.5 text-sm tabular-nums text-slate-100 outline-none focus:border-sky-400"
+          className="mb-2 w-full rounded-lg bg-slate-900 px-3 py-1.5 text-sm tabular-nums text-slate-100 ring-1 ring-inset ring-white/10 outline-none focus:ring-sky-400/60"
         />
         <div className="flex gap-2">
           <Button className="flex-1" disabled={!validKey} onClick={() => run('insert')}>{t('bt.op.insert')}</Button>

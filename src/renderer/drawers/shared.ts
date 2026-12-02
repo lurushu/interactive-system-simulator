@@ -22,6 +22,9 @@ export function drawLink(ctx: CanvasRenderingContext2D, a: Point, b: Point, colo
   ctx.restore()
 }
 
+/** Canvas yazı tipi: arayüzle aynı (Inter), yüklenmediyse sistem yazı tipi. */
+export const SANS_FONT = '"Inter Variable", system-ui, -apple-system, "Segoe UI", sans-serif'
+
 export function drawLabel(
   ctx: CanvasRenderingContext2D,
   text: string,
@@ -32,7 +35,7 @@ export function drawLabel(
   size = 12,
 ): void {
   ctx.fillStyle = color
-  ctx.font = `${size}px system-ui, sans-serif`
+  ctx.font = `${size}px ${SANS_FONT}`
   ctx.textAlign = align
   ctx.textBaseline = 'middle'
   ctx.fillText(text, x, y)

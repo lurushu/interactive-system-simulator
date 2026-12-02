@@ -9,14 +9,14 @@ interface SceneToolbarProps {
 }
 
 const buttonClass =
-  'flex h-8 min-w-8 items-center justify-center rounded-md border px-2 text-sm transition-colors'
+  'flex h-7 min-w-7 items-center justify-center rounded-md px-2 text-xs font-medium transition-colors'
 
 /** Sahnenin köşesindeki yakınlaştır / uzaklaştır / sığdır / ızgara düğmeleri. */
 export function SceneToolbar({ onZoomIn, onZoomOut, onFit, gridVisible, onToggleGrid }: SceneToolbarProps) {
   const t = useT()
-  const idle = 'border-slate-700 bg-slate-900/90 text-slate-300 hover:bg-slate-800'
+  const idle = 'text-slate-400 hover:bg-white/5 hover:text-slate-100'
   return (
-    <div role="toolbar" aria-label={t('toolbar.label')} className="absolute bottom-3 right-3 flex gap-1">
+    <div role="toolbar" aria-label={t('toolbar.label')} className="absolute bottom-4 right-4 flex gap-0.5 rounded-lg bg-slate-900/80 p-1 ring-1 ring-inset ring-white/8 backdrop-blur">
       <button type="button" aria-label={t('toolbar.zoomIn')} title={t('toolbar.zoomIn')} onClick={onZoomIn} className={`${buttonClass} ${idle}`}>
         +
       </button>
@@ -33,7 +33,7 @@ export function SceneToolbar({ onZoomIn, onZoomOut, onFit, gridVisible, onToggle
         title={t('toolbar.gridTitle')}
         onClick={onToggleGrid}
         className={`${buttonClass} ${
-          gridVisible ? 'border-sky-400/50 bg-sky-400/10 text-sky-300' : idle
+          gridVisible ? 'bg-sky-400/15 text-sky-200' : idle
         }`}
       >
         {t('toolbar.grid')}

@@ -32,12 +32,12 @@ export function AppShell() {
   }, [lang, t])
 
   return (
-    <div className="grid h-screen grid-cols-1 grid-rows-[auto_minmax(0,1fr)_minmax(0,42vh)] bg-slate-950 text-slate-200 lg:grid-cols-[15rem_1fr_20rem] lg:grid-rows-1">
+    <div className="grid h-screen grid-cols-1 grid-rows-[auto_minmax(0,1fr)_minmax(0,42vh)] bg-slate-950 text-slate-200 lg:grid-cols-[14.5rem_1fr_21rem] lg:grid-rows-1">
       <Sidebar modules={MODULES} activeId={activeId} onSelect={setActiveId} />
-      <main className="relative min-h-0 min-w-0 border-y border-slate-800 lg:border-x lg:border-y-0">
+      <main className="relative min-h-0 min-w-0 border-y border-white/5 lg:border-x lg:border-y-0">
         {runtime?.simB ? (
           <div className="grid h-full grid-rows-2">
-            <div className="relative min-h-0 border-b border-slate-800">
+            <div className="relative min-h-0 border-b border-white/5">
               <StageCanvas runtime={runtime} sim={runtime.sim} />
               <SideBadge side="A" view={runtime.view} sim={runtime.sim} />
             </div>
