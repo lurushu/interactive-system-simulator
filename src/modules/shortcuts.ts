@@ -17,6 +17,9 @@ export function handleShortcut(key: string, runtime: ModuleRuntime): boolean {
     case 'R':
       runner.reset()
       return true
+    case '.':
+      runner.step()
+      return true
     case '+':
     case '=':
       runner.setSpeed(stepSpeed(runner.speed, 1))

@@ -16,7 +16,7 @@ export const common = {
   'sidebar.soon': 'yakında',
   'sidebar.shortcuts': 'Kısayollar',
   'sidebar.sc.pause': 'Boşluk: duraklat / devam',
-  'sidebar.sc.resetSpeed': 'R: sıfırla · + / −: hız',
+  'sidebar.sc.resetSpeed': 'R: sıfırla · .: adım · + / −: hız',
   'sidebar.sc.steps': '←/→: önceki/sonraki adım (B-Tree)',
   'sidebar.sc.scene': 'Sahne: sürükle = kaydır, tekerlek = yakınlaştır, çift tık = sıfırla',
   'lang.label': 'Dil',
@@ -67,4 +67,6 @@ export const common = {
   "setup.unavailable": "Kayıt çok uzadığı için dışa aktarılamıyor; sıfırlamak için sayfayı yenileyin",
   "setup.compareOff": "Karşılaştırma modunda kapalı.",
   "setup.note": "Modüle gönderilen komutları (ayarlar, senaryolar, işlemler) kaydeder. İçe aktarınca sıfırlanıp yeniden uygulanır; en doğru sonuç yeni açılmış sayfada alınır.",
+  "ctrl.step": "⏭ Adım",
+  "ctrl.stepHint": "Duraklatıp 0,25 sn ilerletir (.)",
 } as const

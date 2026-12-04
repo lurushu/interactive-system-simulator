@@ -19,6 +19,7 @@ export function ControlsPanel({ runtime }: { runtime: ModuleRuntime }) {
         <Button onClick={() => runner.setPaused(!runner.paused)} active={paused} className="flex-1">
           {paused ? t('ctrl.resume') : t('ctrl.pause')}
         </Button>
+        <Button onClick={() => runner.step()} title={t('ctrl.stepHint')}>{t('ctrl.step')}</Button>
         <Button onClick={() => runner.reset()}>{t('ctrl.reset')}</Button>
       </div>
       <SegmentedControl options={SPEED_OPTIONS} value={speed} onChange={(value) => runner.setSpeed(value)} />

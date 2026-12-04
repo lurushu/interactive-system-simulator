@@ -34,6 +34,16 @@ function setup() {
   return { scheduler, sim, runner }
 }
 
+describe('SimulationRunner.step', () => {
+  it('duraklatır ve istenen süreyi tick adımlarıyla ilerletir', () => {
+    const { sim, runner } = setup()
+    runner.step(0.5)
+    expect(runner.paused).toBe(true)
+    expect(sim.ticks).toHaveLength(5)
+    expect(runner.clock.time).toBeCloseTo(0.5)
+  })
+})
+
 describe('SimulationRunner', () => {
   it('geçen süreyi sabit tick adımlarına çevirir', () => {
     const { scheduler, sim, runner } = setup()

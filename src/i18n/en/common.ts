@@ -18,7 +18,7 @@ export const common: Record<keyof typeof tr, string> = {
   'sidebar.soon': 'soon',
   'sidebar.shortcuts': 'Shortcuts',
   'sidebar.sc.pause': 'Space: pause / resume',
-  'sidebar.sc.resetSpeed': 'R: reset · + / −: speed',
+  'sidebar.sc.resetSpeed': 'R: reset · .: step · + / −: speed',
   'sidebar.sc.steps': '←/→: previous/next step (B-Tree)',
   'sidebar.sc.scene': 'Scene: drag = pan, wheel = zoom, double-click = reset',
   'lang.label': 'Language',
@@ -69,4 +69,6 @@ export const common: Record<keyof typeof tr, string> = {
   "setup.unavailable": "The log grew too long to export; reload the page to start over",
   "setup.compareOff": "Disabled in compare mode.",
   "setup.note": "Records the commands sent to the module (settings, scenarios, actions). Importing resets and replays them; results are most accurate on a freshly opened page.",
+  "ctrl.step": "⏭ Step",
+  "ctrl.stepHint": "Pauses and advances 0.25 s (.)",
 }
