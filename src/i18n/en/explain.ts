@@ -38,4 +38,7 @@ export const explain: Record<keyof typeof tr, string> = {
   "explain.how": "How it works",
   "explain.watch": "What to watch",
   "explain.try": "Try this",
+  "explain.lsm-tree.how": "Writes go to the WAL and an in-memory memtable. When the memtable fills it is written to L0 as an immutable SSTable. In the background compaction merges tables and drops stale versions.",
+  "explain.lsm-tree.watch": "Watch write/read/space amplification and the L0 table count; if compaction falls behind a write stall starts.",
+  "explain.lsm-tree.try": "Switch strategy: Leveled favours reads, Tiered favours writes. Turn the bloom filter off and watch read amplification jump.",
 }

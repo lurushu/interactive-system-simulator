@@ -91,4 +91,12 @@ export const scenarios = {
   'scen.quorum.cp-partition.desc': 'İstemciler 2 düğümlük azınlık tarafında: quorum sağlanamaz, tüm istekler reddedilir.',
   'scen.quorum.ap-split-brain.label': 'AP: split-brain',
   'scen.quorum.ap-split-brain.desc': 'Yazıcı A\'da, okuyucu B\'de: her iki taraf yanıt verir ama okuyucu eski veriyi görür. İyileştirince düğümler birleşir.',
+  'scen.lsm.balanced.label': 'Dengeli',
+  'scen.lsm.balanced.desc': 'Leveled, hızlı compaction: L0 küçük kalır, okumalar az tablo gezer.',
+  'scen.lsm.write-stall.label': 'Write stall',
+  'scen.lsm.write-stall.desc': 'Yazma hızı compaction\'ın yetişebileceğinden fazla: L0 tabloları birikir, memtable dolar ve yazmalar reddedilir.',
+  'scen.lsm.tiered-writes.label': 'Tiered: yazma ağırlıklı',
+  'scen.lsm.tiered-writes.desc': 'Yoğun yazmada Tiered daha az yeniden yazar: yazma yükseltgemesi Leveled\'dan düşüktür.',
+  'scen.lsm.no-bloom.label': 'Bloom filter yok',
+  'scen.lsm.no-bloom.desc': 'Olmayan anahtarlar bile tüm tabloları gezdirir: okuma yükseltgemesi sıçrar. Filtreyi açıp farkı görün.',
 } as const
