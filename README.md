@@ -22,10 +22,17 @@ the simulation logic is plain TypeScript and the scene is drawn directly on a 2D
 | **B-Tree Index** | Insert, delete and search with a **step-by-step trace** (play, pause, step back and forth): splits, borrows, merges, root growth and shrinkage. |
 | **Consistent Hashing** | A 0–359° hash ring with virtual nodes; adding or removing a server moves only neighbouring keys. Shows how many keys plain `hash mod N` would have moved. |
 | **Cache (LRU / LFU)** | Cache-aside flow with hits and misses, eviction order and access counters, hit ratio and latency; Zipf-skewed traffic and a scan that exposes LRU's weakness. |
+| **Circuit Breaker** | Closed → Open → Half-Open transitions over a sliding window of calls; fast-fail while open, probe requests, and recovery once the backend heals. |
+| **Raft Consensus** | Leader election with randomised timeouts, heartbeats, term changes, crashes and packet loss, plus log replication with majority commit. |
+| **Bloom Filter** | A bit array with `k` hash functions; false positives, saturation, observed vs theoretical false-positive rate and the optimal `k`. |
+| **Message Queue** | Kafka-style partitions and a consumer group: lag, backpressure, hot keys, idle consumers and rebalances when a consumer crashes. |
+| **DB Replication** | Async, semi-sync and sync replication: replication lag, stale reads from replicas, failover and the data loss it can cause. |
+| **Quorum & CAP** | Tunable `W`/`R` over `N=5` nodes with a network partition: the `R + W > N` rule, CP (reject) vs AP (split-brain) behaviour and convergence after healing. |
 
 Across modules: **preset scenarios**, a **live event log**, **auto-fit camera** with pan/zoom and a dot grid, and a
 synchronized **split-view comparison** (two algorithms, same traffic, one virtual clock) for the Load Balancer and
-Rate Limiter.
+Rate Limiter. Every view has a **Share** button: the module, scenario and compare mode live in the URL hash, so a link
+reopens exactly that setup.
 
 ## Architecture
 
