@@ -67,4 +67,12 @@ export const scenarios = {
   'scen.bloom.too-many-hashes.desc': 'k=10: her eleman çok bit doldurur, filtre çabuk tıkanır; daha çok hash her zaman daha iyi değildir.',
   'scen.bloom.optimal.label': 'İdeal ayar',
   'scen.bloom.optimal.desc': 'm=256, k=5: yanlış pozitif oranı düşük kalır; ölçülen oran kuramsal değere yakınsar.',
+  'scen.mq.balanced.label': 'Dengeli grup',
+  'scen.mq.balanced.desc': '4 partition, 4 tüketici: lag düşük kalır.',
+  'scen.mq.slow-consumers.label': 'Yavaş tüketiciler',
+  'scen.mq.slow-consumers.desc': 'Üretim tüketimden hızlı: lag büyür, sonunda partition\'lar dolar ve geri basınç başlar.',
+  'scen.mq.hot-key.label': 'Sıcak anahtar',
+  'scen.mq.hot-key.desc': 'Trafiğin %70\'i P0\'a gider: diğer tüketiciler boşta, P0 sahibi yetişemez. Partition sayısı tek başına çözüm değildir.',
+  'scen.mq.too-many-consumers.label': 'Fazla tüketici',
+  'scen.mq.too-many-consumers.desc': '2 partition, 5 tüketici: üç tüketici boşta, ölçekleme partition sayısıyla sınırlıdır.',
 } as const

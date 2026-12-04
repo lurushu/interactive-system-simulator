@@ -69,4 +69,12 @@ export const scenarios: Record<keyof typeof tr, string> = {
   'scen.bloom.too-many-hashes.desc': 'k=10: each item sets many bits and the filter clogs quickly; more hashes is not always better.',
   'scen.bloom.optimal.label': 'Optimal setup',
   'scen.bloom.optimal.desc': 'm=256, k=5: false positives stay low; the observed rate converges on the theoretical one.',
+  'scen.mq.balanced.label': 'Balanced group',
+  'scen.mq.balanced.desc': '4 partitions, 4 consumers: lag stays low.',
+  'scen.mq.slow-consumers.label': 'Slow consumers',
+  'scen.mq.slow-consumers.desc': 'Producing outpaces consuming: lag grows, partitions eventually fill and backpressure kicks in.',
+  'scen.mq.hot-key.label': 'Hot key',
+  'scen.mq.hot-key.desc': '70% of traffic goes to P0: other consumers idle while P0\'s owner falls behind. More partitions alone don\'t fix it.',
+  'scen.mq.too-many-consumers.label': 'Too many consumers',
+  'scen.mq.too-many-consumers.desc': '2 partitions, 5 consumers: three consumers sit idle; scaling is capped by the partition count.',
 }
