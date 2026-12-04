@@ -75,4 +75,12 @@ export const scenarios = {
   'scen.mq.hot-key.desc': 'Trafiğin %70\'i P0\'a gider: diğer tüketiciler boşta, P0 sahibi yetişemez. Partition sayısı tek başına çözüm değildir.',
   'scen.mq.too-many-consumers.label': 'Fazla tüketici',
   'scen.mq.too-many-consumers.desc': '2 partition, 5 tüketici: üç tüketici boşta, ölçekleme partition sayısıyla sınırlıdır.',
+  'scen.repl.async-lag.label': 'Async: bayat okuma',
+  'scen.repl.async-lag.desc': 'Replikasyon yavaş: yazmadan hemen sonra replikadan okuyan istemci eski veri görür (kırmızı halkalar).',
+  'scen.repl.sync-safe.label': 'Sync: tutarlı ama yavaş',
+  'scen.repl.sync-safe.desc': 'Tüm replikalar onaylayana dek yazma tamamlanmaz: bayat okuma yok, onay gecikmesi yüksek.',
+  'scen.repl.failover-loss.label': 'Failover\'da veri kaybı',
+  'scen.repl.failover-loss.desc': 'Async modda Primary\'yi çökertin: onaylanmış ama replikaya ulaşmamış yazmalar kaybolur.',
+  'scen.repl.read-primary.label': 'Okumalar primary\'de',
+  'scen.repl.read-primary.desc': 'Okumaları yalnızca primary\'ye yönlendirmek bayat okumayı bitirir ama okuma ölçeklenmez.',
 } as const
