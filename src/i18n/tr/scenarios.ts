@@ -99,4 +99,12 @@ export const scenarios = {
   'scen.lsm.tiered-writes.desc': 'Yoğun yazmada Tiered daha az yeniden yazar: yazma yükseltgemesi Leveled\'dan düşüktür.',
   'scen.lsm.no-bloom.label': 'Bloom filter yok',
   'scen.lsm.no-bloom.desc': 'Olmayan anahtarlar bile tüm tabloları gezdirir: okuma yükseltgemesi sıçrar. Filtreyi açıp farkı görün.',
+  'scen.skip.basic.label': 'Temel',
+  'scen.skip.basic.desc': '16 anahtarlı küçük liste: aramaların yolunu ve kulelerin yüksekliğini izleyin.',
+  'scen.skip.large.label': 'Büyük liste',
+  'scen.skip.large.desc': '30 eleman: arama yaklaşık log n adımda biter, 30 adımda değil. Ölçülen ortalama beklenene yaklaşır.',
+  'scen.skip.p-low.label': 'Düşük p (0.1)',
+  'scen.skip.p-low.desc': 'Kuleler kısa: neredeyse bağlı liste gibi, karşılaştırma sayısı yükselir.',
+  'scen.skip.p-high.label': 'Yüksek p (0.75)',
+  'scen.skip.p-high.desc': 'Kuleler uzun: arama hızlı ama çok işaretçi (bellek) tutulur.',
 } as const

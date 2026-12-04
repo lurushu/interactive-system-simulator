@@ -29,6 +29,7 @@ the simulation logic is plain TypeScript and the scene is drawn directly on a 2D
 | **DB Replication** | Async, semi-sync and sync replication: replication lag, stale reads from replicas, failover and the data loss it can cause. |
 | **Quorum & CAP** | Tunable `W`/`R` over `N=5` nodes with a network partition: the `R + W > N` rule, CP (reject) vs AP (split-brain) behaviour and convergence after healing. |
 | **LSM-Tree** | Memtable → SSTable flushes and leveled vs tiered compaction: write, read and space amplification, bloom filters and write stalls when compaction falls behind. |
+| **Skip List** | Probabilistic towers and the search path: measured comparisons vs the expected `log₁/ₚ(n)`, and the speed/memory trade-off of the promotion probability `p`. |
 
 Across modules: **preset scenarios**, a **live event log**, **auto-fit camera** with pan/zoom and a dot grid, and a
 synchronized **split-view comparison** (two algorithms, same traffic, one virtual clock) for the Load Balancer and

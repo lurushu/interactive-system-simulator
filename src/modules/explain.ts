@@ -14,6 +14,7 @@ const EXPLAINED = [
   'replication',
   'quorum',
   'lsm-tree',
+  'skip-list',
 ] as const
 
 type ExplainId = (typeof EXPLAINED)[number]

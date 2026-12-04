@@ -41,4 +41,7 @@ export const explain: Record<keyof typeof tr, string> = {
   "explain.lsm-tree.how": "Writes go to the WAL and an in-memory memtable. When the memtable fills it is written to L0 as an immutable SSTable. In the background compaction merges tables and drops stale versions.",
   "explain.lsm-tree.watch": "Watch write/read/space amplification and the L0 table count; if compaction falls behind a write stall starts.",
   "explain.lsm-tree.try": "Switch strategy: Leveled favours reads, Tiered favours writes. Turn the bloom filter off and watch read amplification jump.",
+  "explain.skip-list.how": "Each element gets a random tower height (promoted to each level with probability p). A search starts at the top level, moves right while it won't overshoot, then drops a level. Upper levels act like express lanes.",
+  "explain.skip-list.watch": "Follow the orange path and the comparison count; watch the measured average approach the expected log₁/ₚ(n).",
+  "explain.skip-list.try": "Run the large-list scenario and change p between 0.1 and 0.75: see the trade-off between speed and pointers (memory).",
 }
