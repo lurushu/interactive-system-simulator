@@ -55,3 +55,29 @@ test('geçersiz modül bağlantısı ilk modüle düşer', async ({ page }) => {
   await page.goto('/#module=yok&scenario=yok')
   await expect(page.locator('nav ul button[aria-current="page"]')).toHaveText('Load Balancer')
 })
+
+test('kurulum dosyası dışa aktarılır ve geri yüklenir; başka modülün dosyası reddedilir', async ({ page }) => {
+  const errors = collectErrors(page)
+  await page.goto('/#module=circuit-breaker')
+  await page.getByRole('button', { name: 'Tam kesinti' }).click()
+
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /Dışa aktar/ }).click()])
+  expect(download.suggestedFilename()).toBe('circuit-breaker-setup.json')
+  const content = await (await import('node:fs/promises')).readFile(await download.path(), 'utf-8')
+  const file = JSON.parse(content)
+  expect(file.module).toBe('circuit-breaker')
+  expect(file.commands.length).toBeGreaterThan(0)
+
+  // Yeni sayfada (varsayılan ayarlar) geri yükle: hata oranı kaydırıcısı %100 olmalı.
+  await page.goto('/#module=circuit-breaker')
+  await page.reload()
+  await page.locator('input[type=file]').setInputFiles({ name: 'setup.json', mimeType: 'application/json', buffer: Buffer.from(content) })
+  await expect(page.getByRole('status')).toContainText('komut uygulandı')
+  await expect(page.getByText('100%').first()).toBeVisible()
+
+  // Başka modülün dosyası reddedilir.
+  const wrong = JSON.stringify({ ...file, module: 'raft' })
+  await page.locator('input[type=file]').setInputFiles({ name: 'wrong.json', mimeType: 'application/json', buffer: Buffer.from(wrong) })
+  await expect(page.getByRole('status')).toContainText('başka bir modüle')
+  expect(errors).toEqual([])
+})

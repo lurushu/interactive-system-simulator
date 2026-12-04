@@ -3,6 +3,7 @@ import type { Simulation } from '@/core/engine/Simulation'
 import { SimPair } from '@/core/engine/SimPair'
 import type { SceneDrawer } from '@/renderer/SceneRenderer'
 import { startMetricsPublisher } from '@/runtime/MetricsPublisher'
+import { CommandRecorder } from '@/runtime/CommandRecorder'
 import { SimulationRunner } from '@/runtime/SimulationRunner'
 import { useEventLogStore } from '@/state/eventLogStore'
 import { useMetricsStore } from '@/state/metricsStore'
@@ -15,6 +16,8 @@ export interface ModuleRuntime {
   /** Karşılaştırma modunda B tarafı; tek modda null. */
   simB: Simulation<unknown, never> | null
   runner: SimulationRunner
+  /** Tek modda gönderilen komutların kaydı (kurulumu dışa aktarmak için); karşılaştırmada null. */
+  recorder: CommandRecorder<unknown, never> | null
   drawer: SceneDrawer<unknown>
 }
 
@@ -26,10 +29,10 @@ export function useModuleRuntime(view: AnyModuleView | null, compare = false): M
       // İki bağımsız simülasyon, tek runner (= tek sanal saat) ile ilerler.
       const pair = new SimPair(view.createSimulation(), view.createSimulation(), view.compare.isPerSide)
       view.compare.setupSideB(pair.b)
-      return { view, sim: pair.side('a'), simB: pair.side('b'), runner: new SimulationRunner(pair), drawer: view.drawer }
+      return { view, sim: pair.side('a'), simB: pair.side('b'), runner: new SimulationRunner(pair), recorder: null, drawer: view.drawer }
     }
-    const sim = view.createSimulation()
-    return { view, sim, simB: null, runner: new SimulationRunner(sim), drawer: view.drawer }
+    const recorder = new CommandRecorder(view.createSimulation())
+    return { view, sim: recorder, simB: null, runner: new SimulationRunner(recorder), recorder, drawer: view.drawer }
   }, [view, compare])
 
   useEffect(() => {

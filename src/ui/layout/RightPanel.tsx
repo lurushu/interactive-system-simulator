@@ -10,6 +10,7 @@ import { ScenarioButtons } from '../panels/ScenarioPanel'
 import { Section } from '../primitives/Section'
 import { ShareButton } from '../panels/ShareButton'
 import { ExplainPanel } from '../panels/ExplainPanel'
+import { SetupFileControls } from '../panels/SetupFileControls'
 
 interface RightPanelProps {
   runtime: ModuleRuntime | null
@@ -19,9 +20,11 @@ interface RightPanelProps {
   /** Her senaryo uygulandığında artar: kaydırıcıların yerel durumunu yeniden okutmak için. */
   settingsEpoch: number
   onScenarioApplied: (id: string) => void
+  /** Kurulum dosyası içe aktarıldı: ayar paneli yeniden okunmalı, senaryo seçimi artık geçerli değil. */
+  onSetupImported: () => void
 }
 
-export function RightPanel({ runtime, compare, onToggleCompare, scenarioId, settingsEpoch, onScenarioApplied }: RightPanelProps) {
+export function RightPanel({ runtime, compare, onToggleCompare, scenarioId, settingsEpoch, onScenarioApplied, onSetupImported }: RightPanelProps) {
   const t = useT()
   if (!runtime) {
     return (
@@ -65,6 +68,9 @@ export function RightPanel({ runtime, compare, onToggleCompare, scenarioId, sett
       </Section>
       <Section title={t('panel.share')}>
         <ShareButton />
+      </Section>
+      <Section title={t('panel.setup')}>
+        <SetupFileControls runtime={runtime} onImported={onSetupImported} />
       </Section>
       <Section title={simB ? t('panel.settingsShared') : t('panel.settings')}>
         <Fragment key={settingsEpoch}>{view.renderSettings(runtime.sim)}</Fragment>
