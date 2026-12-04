@@ -13,6 +13,7 @@ const EXPLAINED = [
   'message-queue',
   'replication',
   'quorum',
+  'lsm-tree',
 ] as const
 
 type ExplainId = (typeof EXPLAINED)[number]

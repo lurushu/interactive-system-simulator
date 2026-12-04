@@ -93,4 +93,12 @@ export const scenarios: Record<keyof typeof tr, string> = {
   'scen.quorum.cp-partition.desc': 'Clients sit on the 2-node minority side: no quorum, every request is rejected.',
   'scen.quorum.ap-split-brain.label': 'AP: split-brain',
   'scen.quorum.ap-split-brain.desc': 'Writer on A, reader on B: both sides answer but the reader sees old data. After healing the nodes converge.',
+  'scen.lsm.balanced.label': 'Balanced',
+  'scen.lsm.balanced.desc': 'Leveled with fast compaction: L0 stays small and reads touch few tables.',
+  'scen.lsm.write-stall.label': 'Write stall',
+  'scen.lsm.write-stall.desc': 'Writes outpace compaction: L0 tables pile up, the memtable fills and writes are rejected.',
+  'scen.lsm.tiered-writes.label': 'Tiered: write-heavy',
+  'scen.lsm.tiered-writes.desc': 'Under heavy writes Tiered rewrites less: its write amplification is lower than Leveled\'s.',
+  'scen.lsm.no-bloom.label': 'No bloom filter',
+  'scen.lsm.no-bloom.desc': 'Even missing keys scan every table: read amplification jumps. Turn the filter on to see the difference.',
 }

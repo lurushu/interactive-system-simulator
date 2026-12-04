@@ -36,4 +36,7 @@ export const explain = {
   "explain.how": "Nasıl çalışır",
   "explain.watch": "Nelere bakmalı",
   "explain.try": "Deneyin",
+  "explain.lsm-tree.how": "Yazmalar önce WAL'a ve RAM'deki memtable'a gider. Memtable dolunca değiştirilemez bir SSTable olarak L0'a yazılır. Arka planda compaction tabloları birleştirir, eski sürümleri atar.",
+  "explain.lsm-tree.watch": "Yazma/okuma/alan yükseltgemesini ve L0 tablo sayısını izleyin; compaction yetişemezse write stall başlar.",
+  "explain.lsm-tree.try": "Strateji değiştirin: Leveled okumayı, Tiered yazmayı kayırır. Bloom filter'ı kapatıp okuma yükseltgemesinin sıçradığını görün.",
 } as const
