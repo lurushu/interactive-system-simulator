@@ -20,10 +20,17 @@ simülasyon mantığı saf TypeScript, sahne doğrudan 2D canvas üzerine çizil
 | **B-Tree Index** | Ekleme, silme ve arama için **adım adım iz** (oynat, duraklat, ileri-geri): bölünme, ödünç alma, birleştirme, kök büyümesi ve küçülmesi. |
 | **Consistent Hashing** | Sanal düğümlü 0–359° hash çemberi; sunucu eklenince/çıkarılınca yalnızca komşu anahtarlar taşınır. Düz `hash mod N`'in kaç anahtar taşıyacağını da gösterir. |
 | **Cache (LRU / LFU)** | Hit ve miss'li cache-aside akışı, tahliye sırası ve erişim sayaçları, hit oranı ve gecikme; LRU'nun zayıflığını gösteren tarama. |
+| **Circuit Breaker** | Kayan çağrı penceresi üzerinden Closed → Open → Half-Open geçişleri; açıkken hızlı red, deneme istekleri ve backend düzelince toparlanma. |
+| **Raft Consensus** | Rastgele zaman aşımlı lider seçimi, heartbeat, dönem (term) değişimi, çökme ve paket kaybı; çoğunlukla commit eden log çoğaltma. |
+| **Bloom Filter** | `k` hash fonksiyonlu bit dizisi; yanlış pozitifler, doygunluk, ölçülen ve kuramsal yanlış pozitif oranı, ideal `k`. |
+| **Message Queue** | Kafka tarzı partition ve consumer group: lag, geri basınç, sıcak anahtar, boşta tüketici ve tüketici çökünce rebalance. |
+| **DB Replication** | Async, semi-sync ve sync replikasyon: replikasyon gecikmesi, replikadan bayat okuma, failover ve yol açtığı veri kaybı. |
+| **Quorum & CAP** | `N=5` düğümde ayarlanabilir `W`/`R` ve ağ bölünmesi: `R + W > N` kuralı, CP (reddet) ve AP (split-brain) davranışı, iyileşince yakınsama. |
 
 Ortak özellikler: **hazır senaryolar**, **canlı olay günlüğü**, kaydırma/yakınlaştırma ve otomatik sığdırmalı kamera,
 noktalı ızgara ve Load Balancer ile Rate Limiter için senkronize **yan yana karşılaştırma** (iki algoritma, aynı trafik,
-tek sanal saat).
+tek sanal saat). Her görünümde bir **Paylaş** düğmesi vardır: modül, senaryo ve karşılaştırma modu URL'deki `#` kısmında
+tutulur, bağlantı aynı kurulumu yeniden açar.
 
 ## Mimari
 
