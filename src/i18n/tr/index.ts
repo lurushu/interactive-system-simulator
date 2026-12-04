@@ -7,8 +7,9 @@ import { consistentHashing } from './consistentHashing'
 import { loadBalancer } from './loadBalancer'
 import { raft } from './raft'
 import { messageQueue } from './messageQueue'
+import { replication } from './replication'
 import { rateLimiter } from './rateLimiter'
 import { scenarios } from './scenarios'
 
 /** Türkçe sözlük: anahtar kümesinin kaynağıdır. */
-export const tr = { ...common, ...loadBalancer, ...rateLimiter, ...btree, ...consistentHashing, ...cache, ...circuitBreaker, ...raft, ...bloom, ...messageQueue, ...scenarios }
+export const tr = { ...common, ...loadBalancer, ...rateLimiter, ...btree, ...consistentHashing, ...cache, ...circuitBreaker, ...raft, ...bloom, ...messageQueue, ...replication, ...scenarios }

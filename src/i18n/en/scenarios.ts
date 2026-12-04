@@ -77,4 +77,12 @@ export const scenarios: Record<keyof typeof tr, string> = {
   'scen.mq.hot-key.desc': '70% of traffic goes to P0: other consumers idle while P0\'s owner falls behind. More partitions alone don\'t fix it.',
   'scen.mq.too-many-consumers.label': 'Too many consumers',
   'scen.mq.too-many-consumers.desc': '2 partitions, 5 consumers: three consumers sit idle; scaling is capped by the partition count.',
+  'scen.repl.async-lag.label': 'Async: stale reads',
+  'scen.repl.async-lag.desc': 'Slow replication: a client reading from a replica right after a write sees old data (red rings).',
+  'scen.repl.sync-safe.label': 'Sync: consistent but slow',
+  'scen.repl.sync-safe.desc': 'A write completes only once every replica has it: no stale reads, high ack latency.',
+  'scen.repl.failover-loss.label': 'Data loss on failover',
+  'scen.repl.failover-loss.desc': 'Crash the primary in async mode: acknowledged writes that never reached a replica are lost.',
+  'scen.repl.read-primary.label': 'Reads on primary',
+  'scen.repl.read-primary.desc': 'Sending reads to the primary only ends stale reads, but reads no longer scale out.',
 }
