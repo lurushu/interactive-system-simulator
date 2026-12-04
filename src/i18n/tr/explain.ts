@@ -42,4 +42,7 @@ export const explain = {
   "explain.skip-list.how": "Her eleman rastgele bir kule yüksekliği alır (her seviyeye p olasılıkla yükselir). Arama üst seviyeden başlar, hedefi geçmeyecek kadar sağa gider, sonra bir seviye iner. Üst seviyeler 'ekspres şerit' gibi uzun atlar.",
   "explain.skip-list.watch": "Turuncu yolu ve karşılaştırma sayısını izleyin; ölçülen ortalamanın beklenen log₁/ₚ(n) değerine yaklaşmasına bakın.",
   "explain.skip-list.try": "Büyük liste senaryosunu çalıştırıp p'yi 0.1 ve 0.75 arasında değiştirin: hız ve işaretçi (bellek) arasındaki takası görün.",
+  "explain.trie.how": "Trie'de her kenar bir harftir; kökten bir düğüme giden yol bir önektir. Kelimeler ortak öneklerini paylaşır, kelime sonları işaretlenir. Arama ve önek araması kelime uzunluğu kadar adım sürer, kelime sayısından bağımsızdır.",
+  "explain.trie.watch": "Eklemede yeni oluşan düğüm sayısına, turuncu yola ve önek aramasındaki tamamlamalara bakın; 'önek paylaşımıyla tasarruf' yüzdesi büyüdükçe bellek kazancı artar.",
+  "explain.trie.try": "Otomatik tamamlama senaryosunda 'ca' veya 'to' yazıp önekle tamamlayın; sonra bir kelimeyi silip boş dalın budanmasını izleyin.",
 } as const

@@ -109,4 +109,12 @@ export const scenarios: Record<keyof typeof tr, string> = {
   'scen.skip.p-low.desc': 'Short towers: almost a linked list, comparisons go up.',
   'scen.skip.p-high.label': 'High p (0.75)',
   'scen.skip.p-high.desc': 'Tall towers: fast search but many pointers (memory).',
+  'scen.trie.basic.label': 'Basic',
+  'scen.trie.basic.desc': 'car, card, care, cat: see the \'car\' path being shared and \'cat\' branching off at \'ca\'.',
+  'scen.trie.autocomplete.label': 'Autocomplete',
+  'scen.trie.autocomplete.desc': '30 words loaded; random prefix lookups list the words starting with that prefix. Try typing a prefix yourself.',
+  'scen.trie.sharing.label': 'Prefix sharing',
+  'scen.trie.sharing.desc': 'test, tester, testing, tested: four words stored with just the \'test\' path and three extra branches; watch the savings percentage.',
+  'scen.trie.growing.label': 'Growing tree',
+  'scen.trie.growing.desc': 'Starts empty and words are added one by one: watch new nodes per word shrink as sharing grows.',
 }

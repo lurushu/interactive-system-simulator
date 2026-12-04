@@ -107,4 +107,12 @@ export const scenarios = {
   'scen.skip.p-low.desc': 'Kuleler kısa: neredeyse bağlı liste gibi, karşılaştırma sayısı yükselir.',
   'scen.skip.p-high.label': 'Yüksek p (0.75)',
   'scen.skip.p-high.desc': 'Kuleler uzun: arama hızlı ama çok işaretçi (bellek) tutulur.',
+  'scen.trie.basic.label': 'Temel',
+  'scen.trie.basic.desc': 'car, card, care, cat: \'car\' yolunun paylaşıldığını ve \'cat\'in \'ca\'dan ayrıldığını görün.',
+  'scen.trie.autocomplete.label': 'Otomatik tamamlama',
+  'scen.trie.autocomplete.desc': '30 kelime yüklü; rastgele önek aramaları o önekle başlayan kelimeleri listeler. Siz de bir önek yazabilirsiniz.',
+  'scen.trie.sharing.label': 'Önek paylaşımı',
+  'scen.trie.sharing.desc': 'test, tester, testing, tested: dört kelime yalnızca \'test\' yolu ve üç ek dalla saklanır; tasarruf yüzdesine bakın.',
+  'scen.trie.growing.label': 'Büyüyen ağaç',
+  'scen.trie.growing.desc': 'Boş başlayıp kelimeler tek tek eklenir: yeni düğümlerin giderek azalmasını (paylaşım arttıkça) izleyin.',
 } as const
