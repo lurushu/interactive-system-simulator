@@ -101,4 +101,12 @@ export const scenarios: Record<keyof typeof tr, string> = {
   'scen.lsm.tiered-writes.desc': 'Under heavy writes Tiered rewrites less: its write amplification is lower than Leveled\'s.',
   'scen.lsm.no-bloom.label': 'No bloom filter',
   'scen.lsm.no-bloom.desc': 'Even missing keys scan every table: read amplification jumps. Turn the filter on to see the difference.',
+  'scen.skip.basic.label': 'Basic',
+  'scen.skip.basic.desc': 'A small list of 16 keys: follow search paths and tower heights.',
+  'scen.skip.large.label': 'Large list',
+  'scen.skip.large.desc': '30 elements: searches finish in about log n steps, not 30. The measured average approaches the expected one.',
+  'scen.skip.p-low.label': 'Low p (0.1)',
+  'scen.skip.p-low.desc': 'Short towers: almost a linked list, comparisons go up.',
+  'scen.skip.p-high.label': 'High p (0.75)',
+  'scen.skip.p-high.desc': 'Tall towers: fast search but many pointers (memory).',
 }
