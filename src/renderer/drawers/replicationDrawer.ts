@@ -1,7 +1,7 @@
 import type { ReplicationNodeSnapshot, ReplicationPacketSnapshot, ReplicationSnapshot } from '@/core/modules/replication/types'
 import type { Rect } from '../Camera'
 import type { SceneDrawer, SceneTheme } from '../SceneRenderer'
-import { drawLabel, drawLink, lerp, type Point } from './shared'
+import { drawLabel, drawLegend, drawLink, lerp, type Point } from './shared'
 
 const WORLD_WIDTH = 900
 const WORLD_HEIGHT = 340
@@ -100,6 +100,6 @@ export const replicationDrawer: SceneDrawer<ReplicationSnapshot> = {
   },
 
   drawOverlay(ctx, _snapshot, view) {
-    drawLabel(ctx, view.t('repl.draw.legend'), 12, view.height - 14, view.theme.muted, 'left', 11)
+    drawLegend(ctx, view.t('repl.draw.legend'), view)
   },
 }

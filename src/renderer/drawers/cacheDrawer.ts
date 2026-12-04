@@ -1,7 +1,7 @@
 import type { CacheSnapshot, PacketSnapshot } from '@/core/modules/cache/types'
 import type { Rect } from '../Camera'
 import type { SceneDrawer, SceneTheme } from '../SceneRenderer'
-import { drawLabel, drawLink, lerp, type Point } from './shared'
+import { drawLabel, drawLegend, drawLink, lerp, type Point } from './shared'
 
 // Sabit dünya yerleşimi; kamera sahneye sığdırır.
 const WORLD_W = 960
@@ -160,18 +160,10 @@ export const cacheDrawer: SceneDrawer<CacheSnapshot> = {
   },
 
   drawOverlay(ctx, snapshot, view) {
-    const { theme, height, t } = view
+    const { theme, width, height, t } = view
     const { hits, misses, evictions } = snapshot.totals
     drawLabel(ctx, t('cache.draw.title', { policy: snapshot.policyLabel }), 24, 26, theme.text, 'left', 15)
     drawLabel(ctx, t('cache.draw.stats', { hits, misses, evictions }), 24, 50, theme.muted, 'left', 12)
-    drawLabel(
-      ctx,
-      t('cache.draw.legend'),
-      24,
-      height - 14,
-      theme.muted,
-      'left',
-      11,
-    )
+    drawLegend(ctx, t('cache.draw.legend'), { width, height, theme }, 24)
   },
 }

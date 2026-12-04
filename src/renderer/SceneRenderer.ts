@@ -1,4 +1,5 @@
 import { createTranslator, type Lang, type Translate } from '@/i18n'
+import { pinchStep, type Pt } from './pinch'
 import { Camera, type Insets, type Rect } from './Camera'
 import { FrameStats } from './FrameStats'
 import { SANS_FONT } from './drawers/shared'
@@ -93,7 +94,8 @@ export class SceneRenderer {
   private readonly showStats: boolean
   private t: Translate
   private lastSnapshot: unknown = null
-  private dragging: { id: number; x: number; y: number } | null = null
+  /** Ekrandaki parmaklar/işaretçiler (clientX/Y). Biri kaydırır, ikisi yakınlaştırır (pinch). */
+  private pointers = new Map<number, Pt>()
   private autoFit = true
   private gridVisible = true
 
@@ -243,26 +245,37 @@ export class SceneRenderer {
   }
 
   private onPointerDown = (e: PointerEvent): void => {
-    this.dragging = { id: e.pointerId, x: e.clientX, y: e.clientY }
+    this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
     this.canvas.setPointerCapture(e.pointerId)
     this.canvas.style.cursor = 'grabbing'
   }
 
   private onPointerMove = (e: PointerEvent): void => {
-    if (!this.dragging || this.dragging.id !== e.pointerId) return
-    const dx = e.clientX - this.dragging.x
-    const dy = e.clientY - this.dragging.y
-    if (dx === 0 && dy === 0) return
+    const previous = this.pointers.get(e.pointerId)
+    if (!previous) return
+    const next = { x: e.clientX, y: e.clientY }
+    if (next.x === previous.x && next.y === previous.y) return
+
+    if (this.pointers.size === 1) {
+      this.camera.panBy(next.x - previous.x, next.y - previous.y)
+    } else if (this.pointers.size === 2) {
+      const before = [...this.pointers.values()] as [Pt, Pt]
+      this.pointers.set(e.pointerId, next)
+      const after = [...this.pointers.values()] as [Pt, Pt]
+      const step = pinchStep(before, after)
+      const rect = this.canvas.getBoundingClientRect()
+      this.camera.panBy(step.dx, step.dy)
+      this.camera.zoomAt(step.center.x - rect.left, step.center.y - rect.top, step.factor)
+    } else {
+      return // 3+ parmak: yok say
+    }
     this.autoFit = false
-    this.camera.panBy(dx, dy)
-    this.dragging.x = e.clientX
-    this.dragging.y = e.clientY
+    this.pointers.set(e.pointerId, next)
     this.redraw()
   }
 
   private onPointerEnd = (e: PointerEvent): void => {
-    if (this.dragging?.id !== e.pointerId) return
-    this.dragging = null
-    this.canvas.style.cursor = 'grab'
+    if (!this.pointers.delete(e.pointerId)) return
+    if (this.pointers.size === 0) this.canvas.style.cursor = 'grab'
   }
 }

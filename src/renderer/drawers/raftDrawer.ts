@@ -1,7 +1,7 @@
 import type { MessageKind, RaftNodeSnapshot, RaftSnapshot } from '@/core/modules/raft/types'
 import type { Rect } from '../Camera'
 import type { SceneDrawer, SceneTheme } from '../SceneRenderer'
-import { drawLabel, lerp, type Point } from './shared'
+import { drawLabel, drawLegend, lerp, type Point } from './shared'
 
 const WORLD_WIDTH = 900
 const WORLD_HEIGHT = 520
@@ -120,6 +120,6 @@ export const raftDrawer: SceneDrawer<RaftSnapshot> = {
   },
 
   drawOverlay(ctx, _snapshot, view) {
-    drawLabel(ctx, view.t('raft.draw.legend'), 12, view.height - 14, view.theme.muted, 'left', 11)
+    drawLegend(ctx, view.t('raft.draw.legend'), view)
   },
 }

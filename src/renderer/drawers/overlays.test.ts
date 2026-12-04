@@ -36,3 +36,27 @@ describe('drawOverlay', () => {
     expect(overlay.calls).toContain('fillText')
   })
 })
+
+import { wrapLegend } from './shared'
+
+describe('wrapLegend', () => {
+  const measure = (s: string) => s.length * 6
+
+  it('sığıyorsa tek satır döner', () => {
+    expect(wrapLegend('a · b · c', 500, measure)).toEqual(['a · b · c'])
+  })
+
+  it('dar alanda ayraçlardan satırlara böler ve hiçbir parçayı kaybetmez', () => {
+    const lines = wrapLegend('Mavi: istek · Yeşil: geçti · Halka: reddedildi', 150, measure)
+    expect(lines.length).toBeGreaterThan(1)
+    expect(lines.join(' · ')).toBe('Mavi: istek · Yeşil: geçti · Halka: reddedildi')
+  })
+
+  it('tek başına sığmayan parça yine de kendi satırında kalır', () => {
+    expect(wrapLegend('çok-uzun-bir-parça · b', 10, measure)).toEqual(['çok-uzun-bir-parça', 'b'])
+  })
+
+  it('boş metin boş liste döner', () => {
+    expect(wrapLegend('', 100, measure)).toEqual([])
+  })
+})

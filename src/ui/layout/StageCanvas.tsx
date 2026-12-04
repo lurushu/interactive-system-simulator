@@ -4,6 +4,7 @@ import type { ModuleRuntime } from '@/modules/useModuleRuntime'
 import { BUTTON_ZOOM_FACTOR, SceneRenderer } from '@/renderer/SceneRenderer'
 import { useAppStore } from '@/state/appStore'
 import { useLang } from '../hooks/useLang'
+import { useT } from '../hooks/useT'
 import { SceneToolbar } from './SceneToolbar'
 
 /** `?perf` ile açılınca köşede FPS ve çizim süresi görünür (tarayıcıda performansı ölçmek için). */
@@ -18,6 +19,7 @@ export function StageCanvas({ runtime, sim: simProp }: { runtime: ModuleRuntime 
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const rendererRef = useRef<SceneRenderer | null>(null)
   const [gridVisible, setGridVisible] = useState(true)
+  const t = useT()
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -48,7 +50,12 @@ export function StageCanvas({ runtime, sim: simProp }: { runtime: ModuleRuntime 
 
   return (
     <>
-      <canvas ref={canvasRef} className="block h-full w-full touch-none" />
+      <canvas
+        ref={canvasRef}
+        role="img"
+        aria-label={runtime ? `${runtime.view.label}: ${t(runtime.view.description)}` : undefined}
+        className="block h-full w-full touch-none"
+      />
       {runtime && (
         <SceneToolbar
           onZoomIn={() => rendererRef.current?.zoomBy(BUTTON_ZOOM_FACTOR)}

@@ -1,7 +1,7 @@
 import type { QueuePacketSnapshot, QueueSnapshot } from '@/core/modules/message-queue/types'
 import type { Rect } from '../Camera'
 import type { SceneDrawer, SceneTheme } from '../SceneRenderer'
-import { drawLabel, drawLink, lerp, type Point } from './shared'
+import { drawLabel, drawLegend, drawLink, lerp, type Point } from './shared'
 
 const WORLD_WIDTH = 900
 const TOP = 40
@@ -132,6 +132,6 @@ export const messageQueueDrawer: SceneDrawer<QueueSnapshot> = {
   },
 
   drawOverlay(ctx, _snapshot, view) {
-    drawLabel(ctx, view.t('mq.draw.legend'), 12, view.height - 14, view.theme.muted, 'left', 11)
+    drawLegend(ctx, view.t('mq.draw.legend'), view)
   },
 }
