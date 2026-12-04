@@ -40,3 +40,45 @@ export function drawLabel(
   ctx.textBaseline = 'middle'
   ctx.fillText(text, x, y)
 }
+
+/** Sahne altındaki araç çubuğunun (sağ altta) kapladığı genişlik: açıklama bu alana taşmamalı. */
+const LEGEND_RESERVED_RIGHT = 200
+const LEGEND_LINE_HEIGHT = 15
+
+/** Açıklamayı ' · ' ayraçlarından, sığacak şekilde satırlara böler (ölçüm `measure` ile). */
+export function wrapLegend(text: string, maxWidth: number, measure: (s: string) => number): string[] {
+  const parts = text.split(' · ')
+  const lines: string[] = []
+  let current = ''
+  for (const part of parts) {
+    const candidate = current ? `${current} · ${part}` : part
+    if (current && measure(candidate) > maxWidth) {
+      lines.push(current)
+      current = part
+    } else {
+      current = candidate
+    }
+  }
+  if (current) lines.push(current)
+  return lines
+}
+
+/**
+ * Sahne altı açıklaması: dar ekranda kesilmesin diye satırlara bölünür ve alttan yukarı dizilir.
+ * Geniş ekranda tek satırdır; sağ alttaki araç çubuğuna taşmaz.
+ */
+export function drawLegend(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  view: { width: number; height: number; theme: { muted: string } },
+  x = 12,
+): void {
+  const size = 11
+  ctx.font = `${size}px ${SANS_FONT}`
+  const maxWidth = Math.max(view.width - x - 12 - LEGEND_RESERVED_RIGHT, 140)
+  const lines = wrapLegend(text, maxWidth, (s) => ctx.measureText(s).width)
+  lines.forEach((line, i) => {
+    const y = view.height - 14 - (lines.length - 1 - i) * LEGEND_LINE_HEIGHT
+    drawLabel(ctx, line, x, y, view.theme.muted, 'left', size)
+  })
+}

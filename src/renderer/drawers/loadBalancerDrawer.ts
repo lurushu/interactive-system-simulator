@@ -6,7 +6,7 @@ import type {
 import type { Translate } from '@/i18n'
 import type { Rect } from '../Camera'
 import type { SceneDrawer, SceneTheme } from '../SceneRenderer'
-import { drawLabel, drawLink, lerp, type Point } from './shared'
+import { drawLabel, drawLegend, drawLink, lerp, type Point } from './shared'
 
 const CLIENT_RADIUS = 20
 const LB_HALF = 28
@@ -177,6 +177,6 @@ export const loadBalancerDrawer: SceneDrawer<LoadBalancerSnapshot> = {
   },
 
   drawOverlay(ctx, _snapshot, view) {
-    drawLabel(ctx, view.t('lb.draw.packetColor'), 12, view.height - 14, view.theme.muted, 'left', 11)
+    drawLegend(ctx, view.t('lb.draw.packetColor'), view)
   },
 }

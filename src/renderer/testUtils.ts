@@ -13,6 +13,8 @@ export function fakeContext() {
   const ctx = new Proxy({} as Record<string, unknown>, {
     get: (target, prop: string) => {
       if (prop in target) return target[prop]
+      // Metin ölçümü (ör. açıklama satırlarını bölmek için): her karakter 6 px.
+      if (prop === 'measureText') return (text: string) => ({ width: text.length * 6 })
       return () => {
         calls.push(prop)
       }

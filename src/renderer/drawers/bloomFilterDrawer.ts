@@ -1,7 +1,7 @@
 import type { BloomOutcome, BloomSnapshot } from '@/core/modules/bloom-filter/types'
 import type { Rect } from '../Camera'
 import type { SceneDrawer, SceneTheme } from '../SceneRenderer'
-import { drawLabel } from './shared'
+import { drawLabel, drawLegend } from './shared'
 
 const WORLD_WIDTH = 900
 const CELL = 24
@@ -89,6 +89,6 @@ export const bloomFilterDrawer: SceneDrawer<BloomSnapshot> = {
   },
 
   drawOverlay(ctx, _snapshot, view) {
-    drawLabel(ctx, view.t('bloom.draw.legend'), 12, view.height - 14, view.theme.muted, 'left', 11)
+    drawLegend(ctx, view.t('bloom.draw.legend'), view)
   },
 }

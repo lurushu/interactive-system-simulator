@@ -1,7 +1,7 @@
 import type { OpFlash, QuorumNodeSnapshot, QuorumSnapshot, Side } from '@/core/modules/quorum/types'
 import type { Rect } from '../Camera'
 import type { SceneDrawer, SceneTheme } from '../SceneRenderer'
-import { drawLabel, lerp, type Point } from './shared'
+import { drawLabel, drawLegend, lerp, type Point } from './shared'
 
 const WORLD_WIDTH = 900
 const WORLD_HEIGHT = 470
@@ -113,6 +113,6 @@ export const quorumDrawer: SceneDrawer<QuorumSnapshot> = {
   },
 
   drawOverlay(ctx, _snapshot, view) {
-    drawLabel(ctx, view.t('quorum.draw.legend'), 12, view.height - 14, view.theme.muted, 'left', 11)
+    drawLegend(ctx, view.t('quorum.draw.legend'), view)
   },
 }

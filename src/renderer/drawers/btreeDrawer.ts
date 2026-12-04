@@ -2,7 +2,7 @@ import type { BTreeSnapshot, NodeSnapshot, StepKind } from '@/core/modules/btree
 import type { Translate } from '@/i18n'
 import type { Rect } from '../Camera'
 import type { SceneDrawer, SceneTheme } from '../SceneRenderer'
-import { drawLabel, drawLink } from './shared'
+import { drawLabel, drawLegend, drawLink } from './shared'
 
 const CELL_W = 36
 const NODE_H = 32
@@ -174,15 +174,7 @@ export const btreeDrawer: SceneDrawer<BTreeSnapshot> = {
       : t('bt.draw.rules', { order: snapshot.order, max: snapshot.maxKeys, min: snapshot.minKeys })
     drawLabel(ctx, detail, OVERLAY_X, 50, theme.muted, 'left', 12)
 
-    drawLabel(
-      ctx,
-      t('bt.draw.legend'),
-      OVERLAY_X,
-      height - 14,
-      theme.muted,
-      'left',
-      11,
-    )
+    drawLegend(ctx, t('bt.draw.legend'), { width, height, theme }, OVERLAY_X)
     if (!snapshot.tree) drawLabel(ctx, t('bt.draw.empty'), width / 2, height / 2, theme.muted, 'center', 16)
   },
 }

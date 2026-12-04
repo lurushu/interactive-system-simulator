@@ -1,7 +1,7 @@
 import type { ConsistentHashingSnapshot } from '@/core/modules/consistent-hashing/types'
 import type { Rect } from '../Camera'
 import type { SceneDrawer } from '../SceneRenderer'
-import { drawLabel, type Point } from './shared'
+import { drawLabel, drawLegend, type Point } from './shared'
 
 // Sabit dünya yerleşimi; kamera sahneye sığdırır.
 const WORLD_W = 760
@@ -122,20 +122,12 @@ export const consistentHashingDrawer: SceneDrawer<ConsistentHashingSnapshot> = {
   },
 
   drawOverlay(ctx, snapshot, view) {
-    const { theme, height, t } = view
+    const { theme, width, height, t } = view
     drawLabel(ctx, t(snapshot.lastChange), 24, 26, theme.text, 'left', 15)
     const { lastMoved, lastNaiveMoved, balance } = snapshot.stats
     const compare =
       lastNaiveMoved > 0 ? t('ch.draw.naive', { naive: lastNaiveMoved }) : ''
     drawLabel(ctx, t('ch.draw.summary', { balance: balance.toFixed(0), moved: lastMoved }) + compare, 24, 50, theme.muted, 'left', 12)
-    drawLabel(
-      ctx,
-      t('ch.draw.legend'),
-      24,
-      height - 14,
-      theme.muted,
-      'left',
-      11,
-    )
+    drawLegend(ctx, t('ch.draw.legend'), { width, height, theme }, 24)
   },
 }

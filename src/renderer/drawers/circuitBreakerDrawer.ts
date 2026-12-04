@@ -1,7 +1,7 @@
 import type { BreakerPacketSnapshot, BreakerState, CircuitBreakerSnapshot } from '@/core/modules/circuit-breaker/types'
 import type { Rect } from '../Camera'
 import type { SceneDrawer, SceneTheme } from '../SceneRenderer'
-import { drawLabel, drawLink, lerp, type Point } from './shared'
+import { drawLabel, drawLegend, drawLink, lerp, type Point } from './shared'
 
 const CLIENT_RADIUS = 20
 const PACKET_RADIUS = 4
@@ -121,6 +121,6 @@ export const circuitBreakerDrawer: SceneDrawer<CircuitBreakerSnapshot> = {
   },
 
   drawOverlay(ctx, _snapshot, view) {
-    drawLabel(ctx, view.t('cb.draw.legend'), 12, view.height - 14, view.theme.muted, 'left', 11)
+    drawLegend(ctx, view.t('cb.draw.legend'), view)
   },
 }
