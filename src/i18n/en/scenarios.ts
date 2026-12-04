@@ -85,4 +85,12 @@ export const scenarios: Record<keyof typeof tr, string> = {
   'scen.repl.failover-loss.desc': 'Crash the primary in async mode: acknowledged writes that never reached a replica are lost.',
   'scen.repl.read-primary.label': 'Reads on primary',
   'scen.repl.read-primary.desc': 'Sending reads to the primary only ends stale reads, but reads no longer scale out.',
+  'scen.quorum.strong.label': 'Strong consistency',
+  'scen.quorum.strong.desc': 'N=5, W=3, R=3: R+W>N, read and write sets always overlap; no stale reads.',
+  'scen.quorum.weak.label': 'Weak quorum',
+  'scen.quorum.weak.desc': 'W=1, R=1: fast, but a read can hit a node the write never reached; stale reads show up.',
+  'scen.quorum.cp-partition.label': 'CP: partition (minority)',
+  'scen.quorum.cp-partition.desc': 'Clients sit on the 2-node minority side: no quorum, every request is rejected.',
+  'scen.quorum.ap-split-brain.label': 'AP: split-brain',
+  'scen.quorum.ap-split-brain.desc': 'Writer on A, reader on B: both sides answer but the reader sees old data. After healing the nodes converge.',
 }

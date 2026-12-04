@@ -83,4 +83,12 @@ export const scenarios = {
   'scen.repl.failover-loss.desc': 'Async modda Primary\'yi çökertin: onaylanmış ama replikaya ulaşmamış yazmalar kaybolur.',
   'scen.repl.read-primary.label': 'Okumalar primary\'de',
   'scen.repl.read-primary.desc': 'Okumaları yalnızca primary\'ye yönlendirmek bayat okumayı bitirir ama okuma ölçeklenmez.',
+  'scen.quorum.strong.label': 'Güçlü tutarlılık',
+  'scen.quorum.strong.desc': 'N=5, W=3, R=3: R+W>N, okuma ile yazma kümeleri hep kesişir; bayat okuma görülmez.',
+  'scen.quorum.weak.label': 'Zayıf quorum',
+  'scen.quorum.weak.desc': 'W=1, R=1: hızlı ama okuma, yazmanın ulaşmadığı düğüme denk gelebilir; bayat okumalar görülür.',
+  'scen.quorum.cp-partition.label': 'CP: bölünme (azınlık)',
+  'scen.quorum.cp-partition.desc': 'İstemciler 2 düğümlük azınlık tarafında: quorum sağlanamaz, tüm istekler reddedilir.',
+  'scen.quorum.ap-split-brain.label': 'AP: split-brain',
+  'scen.quorum.ap-split-brain.desc': 'Yazıcı A\'da, okuyucu B\'de: her iki taraf yanıt verir ama okuyucu eski veriyi görür. İyileştirince düğümler birleşir.',
 } as const
