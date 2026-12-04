@@ -1,3 +1,4 @@
+import { bloom } from './bloom'
 import { btree } from './btree'
 import { cache } from './cache'
 import { circuitBreaker } from './circuitBreaker'
@@ -9,4 +10,4 @@ import { rateLimiter } from './rateLimiter'
 import { scenarios } from './scenarios'
 
 /** Türkçe sözlük: anahtar kümesinin kaynağıdır. */
-export const tr = { ...common, ...loadBalancer, ...rateLimiter, ...btree, ...consistentHashing, ...cache, ...circuitBreaker, ...raft, ...scenarios }
+export const tr = { ...common, ...loadBalancer, ...rateLimiter, ...btree, ...consistentHashing, ...cache, ...circuitBreaker, ...raft, ...bloom, ...scenarios }

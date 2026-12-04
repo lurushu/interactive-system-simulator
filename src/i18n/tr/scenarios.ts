@@ -59,4 +59,12 @@ export const scenarios = {
   'scen.raft.lossy.desc': "%35 paket kaybı ve yüksek gecikme: heartbeat'ler kaybolur, gereksiz seçimler başlar.",
   'scen.raft.quorum-loss.label': "Çoğunluk kaybı",
   'scen.raft.quorum-loss.desc': "5 düğümden 3'ü çöker: kalan ikisi seçim başlatır ama çoğunluğu bulamaz, lider çıkmaz.",
+  'scen.bloom.sparse.label': 'Seyrek filtre',
+  'scen.bloom.sparse.desc': 'Geniş bit dizisi, az eleman: yanlış pozitif neredeyse hiç görülmez.',
+  'scen.bloom.saturation.label': 'Doygunluk',
+  'scen.bloom.saturation.desc': 'Küçük dizi, hızlı ekleme: bitler dolar, her sorgu "belki var" döner.',
+  'scen.bloom.too-many-hashes.label': 'Çok fazla hash',
+  'scen.bloom.too-many-hashes.desc': 'k=10: her eleman çok bit doldurur, filtre çabuk tıkanır; daha çok hash her zaman daha iyi değildir.',
+  'scen.bloom.optimal.label': 'İdeal ayar',
+  'scen.bloom.optimal.desc': 'm=256, k=5: yanlış pozitif oranı düşük kalır; ölçülen oran kuramsal değere yakınsar.',
 } as const
