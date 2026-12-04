@@ -50,4 +50,8 @@ export const common = {
   'toolbar.gridTitle': 'Izgarayı aç/kapat',
   'scene.cameraHint': '{zoom}% · çift tıkla: sığdır',
   'scene.stats': '{fps} fps · çizim {ms} ms',
+  'panel.share': 'Paylaş',
+  'share.copy': '🔗 Bağlantıyı kopyala',
+  'share.copied': '✓ Kopyalandı',
+  'share.note': 'Bağlantı seçili modülü, senaryoyu ve karşılaştırma modunu açar.',
 } as const

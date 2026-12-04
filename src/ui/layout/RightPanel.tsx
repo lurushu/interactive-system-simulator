@@ -1,3 +1,4 @@
+import { Fragment } from 'react'
 import type { ModuleRuntime } from '@/modules/useModuleRuntime'
 import { useT } from '../hooks/useT'
 import { Button } from '../primitives/Button'
@@ -7,14 +8,19 @@ import { EventLogPanel } from '../panels/EventLogPanel'
 import { MetricsPanel } from '../panels/MetricsPanel'
 import { ScenarioButtons } from '../panels/ScenarioPanel'
 import { Section } from '../primitives/Section'
+import { ShareButton } from '../panels/ShareButton'
 
 interface RightPanelProps {
   runtime: ModuleRuntime | null
   compare: boolean
   onToggleCompare: () => void
+  scenarioId: string | null
+  /** Her senaryo uygulandığında artar: kaydırıcıların yerel durumunu yeniden okutmak için. */
+  settingsEpoch: number
+  onScenarioApplied: (id: string) => void
 }
 
-export function RightPanel({ runtime, compare, onToggleCompare }: RightPanelProps) {
+export function RightPanel({ runtime, compare, onToggleCompare, scenarioId, settingsEpoch, onScenarioApplied }: RightPanelProps) {
   const t = useT()
   if (!runtime) {
     return (
@@ -45,12 +51,25 @@ export function RightPanel({ runtime, compare, onToggleCompare }: RightPanelProp
             // Modül değişince seçili senaryo durumu sıfırlansın.
             key={view.id}
             scenarios={view.scenarios}
-            onApply={(id) => view.applyScenario!(id, runtime.sim, () => runtime.runner.reset())}
+            activeId={scenarioId}
+            onApply={(id) => {
+              view.applyScenario!(id, runtime.sim, () => runtime.runner.reset())
+              onScenarioApplied(id)
+            }}
           />
         </Section>
       )}
-      <Section title={simB ? t('panel.settingsShared') : t('panel.settings')}>{view.renderSettings(runtime.sim)}</Section>
-      {simB && view.compare && <Section title={t('panel.sideB')}>{view.compare.renderSideSettings(simB)}</Section>}
+      <Section title={t('panel.share')}>
+        <ShareButton />
+      </Section>
+      <Section title={simB ? t('panel.settingsShared') : t('panel.settings')}>
+        <Fragment key={settingsEpoch}>{view.renderSettings(runtime.sim)}</Fragment>
+      </Section>
+      {simB && view.compare && (
+        <Section title={t('panel.sideB')}>
+          <Fragment key={settingsEpoch}>{view.compare.renderSideSettings(simB)}</Fragment>
+        </Section>
+      )}
       <Section title={simB ? t('panel.compareMetrics') : t('panel.metrics')}>
         {simB ? <ComparePanel runtime={runtime} /> : <MetricsPanel />}
       </Section>
