@@ -113,6 +113,10 @@ export function AppShell() {
         onToggleCompare={() => setCompareRequested((v) => !v)}
         scenarioId={scenarioId}
         settingsEpoch={settingsEpoch}
+        onSetupImported={() => {
+          setScenarioId(null)
+          setSettingsEpoch((n) => n + 1)
+        }}
         onScenarioApplied={(id) => {
           setScenarioId(id)
           setSettingsEpoch((n) => n + 1)

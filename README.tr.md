@@ -33,7 +33,8 @@ simülasyon mantığı saf TypeScript, sahne doğrudan 2D canvas üzerine çizil
 Ortak özellikler: **hazır senaryolar**, **canlı olay günlüğü**, kaydırma/yakınlaştırma ve otomatik sığdırmalı kamera,
 noktalı ızgara ve Load Balancer ile Rate Limiter için senkronize **yan yana karşılaştırma** (iki algoritma, aynı trafik,
 tek sanal saat). Her görünümde bir **Paylaş** düğmesi vardır: modül, senaryo ve karşılaştırma modu URL'deki `#` kısmında
-tutulur, bağlantı aynı kurulumu yeniden açar.
+tutulur, bağlantı aynı kurulumu yeniden açar. **Kurulum dosyası** bölümü, modüle gönderilen komutları (ayar, senaryo,
+işlem) JSON olarak dışa aktarır ve sonra yeniden oynatır.
 
 ## Mimari
 

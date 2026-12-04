@@ -35,7 +35,8 @@ the simulation logic is plain TypeScript and the scene is drawn directly on a 2D
 Across modules: **preset scenarios**, a **live event log**, **auto-fit camera** with pan/zoom and a dot grid, and a
 synchronized **split-view comparison** (two algorithms, same traffic, one virtual clock) for the Load Balancer and
 Rate Limiter. Every view has a **Share** button: the module, scenario and compare mode live in the URL hash, so a link
-reopens exactly that setup.
+reopens exactly that setup. A **Setup file** section exports the commands sent to a module (settings, scenarios, actions)
+as JSON and replays them later.
 
 ## Architecture
 
