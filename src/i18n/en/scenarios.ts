@@ -61,4 +61,12 @@ export const scenarios: Record<keyof typeof tr, string> = {
   'scen.raft.lossy.desc': "35% packet loss and high latency: heartbeats get lost and spurious elections start.",
   'scen.raft.quorum-loss.label': "Quorum loss",
   'scen.raft.quorum-loss.desc': "3 of 5 nodes crash: the two survivors keep campaigning but never reach a majority.",
+  'scen.bloom.sparse.label': 'Sparse filter',
+  'scen.bloom.sparse.desc': 'Wide bit array, few items: false positives are almost never seen.',
+  'scen.bloom.saturation.label': 'Saturation',
+  'scen.bloom.saturation.desc': 'Small array, fast inserts: bits fill up and every query returns "maybe".',
+  'scen.bloom.too-many-hashes.label': 'Too many hashes',
+  'scen.bloom.too-many-hashes.desc': 'k=10: each item sets many bits and the filter clogs quickly; more hashes is not always better.',
+  'scen.bloom.optimal.label': 'Optimal setup',
+  'scen.bloom.optimal.desc': 'm=256, k=5: false positives stay low; the observed rate converges on the theoretical one.',
 }
