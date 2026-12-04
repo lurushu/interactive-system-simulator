@@ -9,6 +9,7 @@ import { MetricsPanel } from '../panels/MetricsPanel'
 import { ScenarioButtons } from '../panels/ScenarioPanel'
 import { Section } from '../primitives/Section'
 import { ShareButton } from '../panels/ShareButton'
+import { ExplainPanel } from '../panels/ExplainPanel'
 
 interface RightPanelProps {
   runtime: ModuleRuntime | null
@@ -59,6 +60,9 @@ export function RightPanel({ runtime, compare, onToggleCompare, scenarioId, sett
           />
         </Section>
       )}
+      <Section title={t('panel.about')}>
+        <ExplainPanel moduleId={view.id} />
+      </Section>
       <Section title={t('panel.share')}>
         <ShareButton />
       </Section>

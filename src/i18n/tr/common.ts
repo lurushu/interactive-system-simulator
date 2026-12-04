@@ -54,4 +54,5 @@ export const common = {
   'share.copy': '🔗 Bağlantıyı kopyala',
   'share.copied': '✓ Kopyalandı',
   'share.note': 'Bağlantı seçili modülü, senaryoyu ve karşılaştırma modunu açar.',
+  'panel.about': 'Hakkında',
 } as const
