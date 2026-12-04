@@ -9,8 +9,9 @@ import { loadBalancer } from './loadBalancer'
 import { raft } from './raft'
 import { messageQueue } from './messageQueue'
 import { replication } from './replication'
+import { quorum } from './quorum'
 import { rateLimiter } from './rateLimiter'
 import { scenarios } from './scenarios'
 
 /** İngilizce sözlük: her anahtarı içermek zorundadır (eksik anahtar derleme hatasıdır). */
-export const en: Record<MessageKey, string> = { ...common, ...loadBalancer, ...rateLimiter, ...btree, ...consistentHashing, ...cache, ...circuitBreaker, ...raft, ...bloom, ...messageQueue, ...replication, ...scenarios }
+export const en: Record<MessageKey, string> = { ...common, ...loadBalancer, ...rateLimiter, ...btree, ...consistentHashing, ...cache, ...circuitBreaker, ...raft, ...bloom, ...messageQueue, ...replication, ...quorum, ...scenarios }
