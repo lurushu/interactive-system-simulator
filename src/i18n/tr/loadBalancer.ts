@@ -9,6 +9,8 @@ export const loadBalancer = {
   'lb.log.dropStop': '{server}: reddetme durdu ({count} istek)',
   'lb.log.dropStopNone': 'Sağlıklı sunucu yok: reddetme durdu ({count} istek)',
   'metric.lb.throughput': 'Çıktı',
+  'metric.lb.latencyP50': 'p50 gecikme (medyan)',
+  'metric.lb.latencyP99': 'p99 gecikme',
   'metric.lb.latencyP95': 'p95 gecikme',
   'metric.lb.dropRate': 'Reddedilen',
   'metric.lb.queueDepth': 'Kuyrukta bekleyen',

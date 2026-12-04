@@ -11,6 +11,8 @@ export const loadBalancer: Record<keyof typeof tr, string> = {
   'lb.log.dropStop': '{server}: rejecting stopped ({count} requests)',
   'lb.log.dropStopNone': 'No healthy server: rejecting stopped ({count} requests)',
   'metric.lb.throughput': 'Throughput',
+  'metric.lb.latencyP50': 'p50 latency (median)',
+  'metric.lb.latencyP99': 'p99 latency',
   'metric.lb.latencyP95': 'p95 latency',
   'metric.lb.dropRate': 'Dropped',
   'metric.lb.queueDepth': 'Queued',

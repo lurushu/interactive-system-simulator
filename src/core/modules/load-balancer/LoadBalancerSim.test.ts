@@ -140,3 +140,14 @@ describe('LoadBalancerSim', () => {
     expect(DEFAULT_CONFIG.servers[0].weight).toBe(1)
   })
 })
+
+describe('LoadBalancerSim gecikme yüzdelikleri', () => {
+  it('p50 ≤ p95 ≤ p99 sırası korunur', () => {
+    const sim = new LoadBalancerSim(DEFAULT_CONFIG)
+    for (let i = 0; i < 60 * 20; i++) sim.tick(1 / 60)
+    const v = (key: string) => sim.getMetrics().find((m) => m.key === key)!.value
+    expect(v('latencyP50')).toBeGreaterThan(0)
+    expect(v('latencyP50')).toBeLessThanOrEqual(v('latencyP95'))
+    expect(v('latencyP95')).toBeLessThanOrEqual(v('latencyP99'))
+  })
+})
