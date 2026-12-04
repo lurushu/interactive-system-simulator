@@ -26,6 +26,7 @@ simülasyon mantığı saf TypeScript, sahne doğrudan 2D canvas üzerine çizil
 | **Message Queue** | Kafka tarzı partition ve consumer group: lag, geri basınç, sıcak anahtar, boşta tüketici ve tüketici çökünce rebalance. |
 | **DB Replication** | Async, semi-sync ve sync replikasyon: replikasyon gecikmesi, replikadan bayat okuma, failover ve yol açtığı veri kaybı. |
 | **Quorum & CAP** | `N=5` düğümde ayarlanabilir `W`/`R` ve ağ bölünmesi: `R + W > N` kuralı, CP (reddet) ve AP (split-brain) davranışı, iyileşince yakınsama. |
+| **LSM-Tree** | Memtable → SSTable flush'ları ve leveled/tiered compaction: yazma, okuma ve alan yükseltgemesi, bloom filter ve compaction yetişemeyince write stall. |
 
 Ortak özellikler: **hazır senaryolar**, **canlı olay günlüğü**, kaydırma/yakınlaştırma ve otomatik sığdırmalı kamera,
 noktalı ızgara ve Load Balancer ile Rate Limiter için senkronize **yan yana karşılaştırma** (iki algoritma, aynı trafik,
