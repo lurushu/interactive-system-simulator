@@ -15,7 +15,7 @@ test('her modül hatasız açılır, canvas çizer ve metrik yayınlar', async (
   await page.goto('/')
   const nav = page.locator('nav ul button')
   const count = await nav.count()
-  expect(count).toBeGreaterThanOrEqual(13)
+  expect(count).toBeGreaterThanOrEqual(14)
 
   for (let i = 0; i < count; i++) {
     await nav.nth(i).click()

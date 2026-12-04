@@ -44,4 +44,7 @@ export const explain: Record<keyof typeof tr, string> = {
   "explain.skip-list.how": "Each element gets a random tower height (promoted to each level with probability p). A search starts at the top level, moves right while it won't overshoot, then drops a level. Upper levels act like express lanes.",
   "explain.skip-list.watch": "Follow the orange path and the comparison count; watch the measured average approach the expected log₁/ₚ(n).",
   "explain.skip-list.try": "Run the large-list scenario and change p between 0.1 and 0.75: see the trade-off between speed and pointers (memory).",
+  "explain.trie.how": "In a trie every edge is a letter and the path from the root is a prefix. Words share common prefixes and word ends are marked. Search and prefix lookup take as many steps as the word is long, independent of how many words are stored.",
+  "explain.trie.watch": "Watch how many new nodes an insert creates, the orange path and the completions of a prefix lookup; as the 'saved by prefix sharing' percentage grows so does the memory gain.",
+  "explain.trie.try": "In the autocomplete scenario type 'ca' or 'to' and complete the prefix; then delete a word and watch the empty branch get pruned.",
 }

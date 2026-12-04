@@ -9,6 +9,7 @@ import { explain } from './explain'
 import { loadBalancer } from './loadBalancer'
 import { lsm } from './lsm'
 import { skipList } from './skipList'
+import { trie } from './trie'
 import { raft } from './raft'
 import { messageQueue } from './messageQueue'
 import { replication } from './replication'
@@ -17,4 +18,4 @@ import { rateLimiter } from './rateLimiter'
 import { scenarios } from './scenarios'
 
 /** İngilizce sözlük: her anahtarı içermek zorundadır (eksik anahtar derleme hatasıdır). */
-export const en: Record<MessageKey, string> = { ...common, ...loadBalancer, ...rateLimiter, ...btree, ...consistentHashing, ...cache, ...circuitBreaker, ...raft, ...bloom, ...messageQueue, ...replication, ...quorum, ...explain, ...lsm, ...skipList, ...scenarios }
+export const en: Record<MessageKey, string> = { ...common, ...loadBalancer, ...rateLimiter, ...btree, ...consistentHashing, ...cache, ...circuitBreaker, ...raft, ...bloom, ...messageQueue, ...replication, ...quorum, ...explain, ...lsm, ...skipList, ...trie, ...scenarios }

@@ -28,6 +28,7 @@ simülasyon mantığı saf TypeScript, sahne doğrudan 2D canvas üzerine çizil
 | **Quorum & CAP** | `N=5` düğümde ayarlanabilir `W`/`R` ve ağ bölünmesi: `R + W > N` kuralı, CP (reddet) ve AP (split-brain) davranışı, iyileşince yakınsama. |
 | **LSM-Tree** | Memtable → SSTable flush'ları ve leveled/tiered compaction: yazma, okuma ve alan yükseltgemesi, bloom filter ve compaction yetişemeyince write stall. |
 | **Skip List** | Olasılıksal kuleler ve arama yolu: ölçülen karşılaştırma ile beklenen `log₁/ₚ(n)` ve yükselme olasılığı `p`'nin hız/bellek takası. |
+| **Trie** | Önek ağacı: paylaşılan önekler, önekle otomatik tamamlama, dal budamalı silme ve önek paylaşımının sağladığı bellek tasarrufu. |
 
 Ortak özellikler: **hazır senaryolar**, **canlı olay günlüğü**, kaydırma/yakınlaştırma ve otomatik sığdırmalı kamera,
 noktalı ızgara ve Load Balancer ile Rate Limiter için senkronize **yan yana karşılaştırma** (iki algoritma, aynı trafik,
