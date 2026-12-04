@@ -24,6 +24,9 @@ const browserScheduler: FrameScheduler = {
 /** Sekme arka plandan dönünce dev bir sıçrama olmasın diye tek karelik süre sınırı (saniye). */
 const MAX_FRAME_DT = 0.1
 
+/** Tek adım düğmesinin ilerlettiği sanal süre (saniye). */
+export const STEP_SECONDS = 0.25
+
 /**
  * rAF döngüsünü yönetir: gerçek süre → Clock (hız/duraklatma) → FixedStepper → sim.tick(dt).
  * Her karede abonelere haber verir; renderer buraya bağlanır. React'e bağımlı değildir.
@@ -75,6 +78,16 @@ export class SimulationRunner {
     if (this.frameId === null) return
     this.scheduler.cancel(this.frameId)
     this.frameId = null
+  }
+
+  /** Duraklatır ve simülasyonu `seconds` sanal saniye kadar tek seferde ilerletir (hızdan bağımsız). */
+  step(seconds = STEP_SECONDS): void {
+    this.clock.paused = true
+    const size = this.stepper.stepSize
+    const n = Math.max(1, Math.round(seconds / size))
+    for (let i = 0; i < n; i++) this.sim.tick(size)
+    this.clock.time += n * size
+    this.emitFrame()
   }
 
   /** Simülasyonu ve zamanı başa alır; çalışma durumu (start/stop) değişmez. */

@@ -42,6 +42,8 @@ export function useModuleRuntime(view: AnyModuleView | null, compare = false): M
     const log = useEventLogStore.getState()
     const stopEvents = runtime.sim.onEvent((event) => log.add(event))
     const stopReset = runtime.runner.onReset(() => log.clear())
+    // Hareketi azaltma tercihi olan kullanıcıda simülasyon duraklamış açılır (Adım / Devam ile ilerler).
+    if (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) runtime.runner.setPaused(true)
     runtime.runner.start()
     return () => {
       runtime.runner.stop()

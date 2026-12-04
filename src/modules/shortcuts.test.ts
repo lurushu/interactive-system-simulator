@@ -29,6 +29,14 @@ describe('handleShortcut', () => {
     expect(rt.runner.speed).toBe(0.5)
   })
 
+  it('. tek adım atar ve duraklatır', () => {
+    const rt = runtimeFor(loadBalancerView)
+    expect(handleShortcut('.', rt)).toBe(true)
+    expect(rt.runner.paused).toBe(true)
+    expect(rt.sim.getSnapshot()).toMatchObject({ time: expect.any(Number) })
+    expect((rt.sim.getSnapshot() as { time: number }).time).toBeGreaterThan(0.2)
+  })
+
   it('R simülasyonu sıfırlar', () => {
     const rt = runtimeFor(loadBalancerView)
     rt.sim.tick(1)
