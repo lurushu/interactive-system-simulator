@@ -179,7 +179,9 @@ export class LoadBalancerSim implements Simulation<LoadBalancerSnapshot, LoadBal
     return [
       { key: 'throughput', label: m('metric.lb.throughput'), value: this.completions.rate(this.time), unit: m('unit.rps') },
       { key: 'latencyAvg', label: m('metric.latencyAvg'), value: this.latencies.mean() * 1000, unit: m('unit.ms') },
+      { key: 'latencyP50', label: m('metric.lb.latencyP50'), value: this.latencies.percentile(0.5) * 1000, unit: m('unit.ms') },
       { key: 'latencyP95', label: m('metric.lb.latencyP95'), value: this.latencies.percentile(0.95) * 1000, unit: m('unit.ms') },
+      { key: 'latencyP99', label: m('metric.lb.latencyP99'), value: this.latencies.percentile(0.99) * 1000, unit: m('unit.ms') },
       { key: 'dropRate', label: m('metric.lb.dropRate'), value: dropRate, unit: m('unit.percent') },
       { key: 'queueDepth', label: m('metric.lb.queueDepth'), value: this.servers.reduce((n, s) => n + s.queued, 0) },
     ]
