@@ -56,4 +56,5 @@ export const common: Record<keyof typeof tr, string> = {
   'share.copy': '🔗 Copy link',
   'share.copied': '✓ Copied',
   'share.note': 'The link opens the selected module, scenario and compare mode.',
+  'panel.about': 'About',
 }
