@@ -1,11 +1,13 @@
 import type { MessageKey } from '../dictionary'
 import { btree } from './btree'
 import { cache } from './cache'
+import { circuitBreaker } from './circuitBreaker'
 import { common } from './common'
 import { consistentHashing } from './consistentHashing'
 import { loadBalancer } from './loadBalancer'
+import { raft } from './raft'
 import { rateLimiter } from './rateLimiter'
 import { scenarios } from './scenarios'
 
 /** İngilizce sözlük: her anahtarı içermek zorundadır (eksik anahtar derleme hatasıdır). */
-export const en: Record<MessageKey, string> = { ...common, ...loadBalancer, ...rateLimiter, ...btree, ...consistentHashing, ...cache, ...scenarios }
+export const en: Record<MessageKey, string> = { ...common, ...loadBalancer, ...rateLimiter, ...btree, ...consistentHashing, ...cache, ...circuitBreaker, ...raft, ...scenarios }
