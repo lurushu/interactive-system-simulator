@@ -6,12 +6,15 @@ import { Button } from '../primitives/Button'
 interface ScenarioButtonsProps {
   scenarios: readonly ScenarioInfo[]
   onApply: (id: string) => void
+  /** Verilirse seçili senaryoyu dışarıdan yönetir (ör. adres çubuğundan gelen); verilmezse kendi durumunu tutar. */
+  activeId?: string | null
 }
 
 /** Senaryo butonları; son seçilenin açıklaması altında görünür. */
-export function ScenarioButtons({ scenarios, onApply }: ScenarioButtonsProps) {
+export function ScenarioButtons({ scenarios, onApply, activeId: controlledId }: ScenarioButtonsProps) {
   const t = useT()
-  const [activeId, setActiveId] = useState<string | null>(null)
+  const [ownId, setActiveId] = useState<string | null>(null)
+  const activeId = controlledId !== undefined ? controlledId : ownId
   const active = scenarios.find((s) => s.id === activeId)
   return (
     <div className="flex flex-col gap-2">
